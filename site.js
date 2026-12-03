@@ -1,20 +1,14 @@
-// Flow sunburst logo: tapered rays around an empty center
+// Flow ring logo (same as Instagram and TikTok): white rays in a ring on a black circle
 document.querySelectorAll('svg.sun').forEach((svg,k)=>{
-  const n=+svg.dataset.rays||40, cx=100, cy=100, r0=34, r1=96, w=3.2;
-  const ns='http://www.w3.org/2000/svg', id='g'+k;
-  const defs=document.createElementNS(ns,'defs');
-  defs.innerHTML=svg.dataset.dark
-    ? `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#2f6bff"/></linearGradient>`
-    : `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#cfd6e4"/><stop offset="1" stop-color="#9fb4e8"/></linearGradient>`;
-  svg.appendChild(defs);
+  const n=35, c=100, R=99, ns='http://www.w3.org/2000/svg', id='fr'+k;
+  const P=(r,a,o)=>{const x=c+Math.cos(a)*r-Math.sin(a)*o, y=c+Math.sin(a)*r+Math.cos(a)*o; return x.toFixed(2)+' '+y.toFixed(2);};
   let d='';
   for(let i=0;i<n;i++){
-    const a=i/n*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a), rm=r0+(r1-r0)*.42, px=-sa*w, py=ca*w;
-    d+=`M${cx+ca*r0} ${cy+sa*r0}L${cx+ca*rm+px} ${cy+sa*rm+py}L${cx+ca*r1} ${cy+sa*r1}L${cx+ca*rm-px} ${cy+sa*rm-py}Z`;
+    const a=i/n*Math.PI*2-Math.PI/2;
+    d+=`M${P(42,a,0)}L${P(76,a,2.1)}L${P(104,a,1.2)}L${P(104,a,-1.2)}L${P(76,a,-2.1)}Z`;
   }
-  const p=document.createElementNS(ns,'path');
-  p.setAttribute('d',d); p.setAttribute('fill',`url(#${id})`);
-  svg.appendChild(p);
+  svg.innerHTML=`<defs><clipPath id="${id}"><circle cx="${c}" cy="${c}" r="${R}"/></clipPath></defs>`+
+    `<circle cx="${c}" cy="${c}" r="${R}" fill="#000"/><path d="${d}" fill="#ececec" clip-path="url(#${id})"/>`;
 });
 
 // Hamburger menu
