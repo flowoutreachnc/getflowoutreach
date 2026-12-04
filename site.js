@@ -29,7 +29,21 @@ if(burger){
 const live=/(^|\.)getflowoutreach\.com$/.test(location.hostname);
 document.querySelectorAll('form.lead').forEach(f=>{
   f.addEventListener('submit',e=>{
-    if(live && !f.hasAttribute('data-preview')) return;
+    if(live && !f.hasAttribute('data-preview')){
+      // Tuck a copy of the answers into the email so Flow HQ can add the lead by itself.
+      try{
+        const v=n=>{const x=f.elements[n];return x?String(x.value||'').trim():'';};
+        const d={name:v('name'),email:v('email'),business:v('business'),phone:v('phone'),goal:v('goal'),location:v('location'),message:v('message'),page:location.pathname};
+        const b=new TextEncoder().encode(JSON.stringify(d));let bin='';b.forEach(c=>bin+=String.fromCharCode(c));
+        const code=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+        let h=f.querySelector('input[name="flow_lead"]');
+        if(!h){h=document.createElement('input');h.type='hidden';h.name='flow_lead';f.appendChild(h);}
+        h.value='FLOWLEAD:'+code+':END';
+        const sub=f.querySelector('input[name="_subject"]');
+        if(sub && d.name) sub.value='New Book a call request: '+(d.business?d.name+' ('+d.business+')':d.name);
+      }catch(err){}
+      return;
+    }
     e.preventDefault();
     const ok=f.querySelector('.form-ok'); if(ok) ok.hidden=false;
   });
