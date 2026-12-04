@@ -24,15 +24,14 @@ if(burger){
   window.addEventListener('resize',()=>{if(innerWidth>1080)setMenu(false)});
 }
 
-// Lead forms: on the live site (Netlify) they send for real.
-// Anywhere else (like the Claude preview) show a note and send nothing.
-const live=/(^|\.)getflowoutreach\.com$|\.netlify\.app$/.test(location.hostname);
-document.querySelectorAll('form[data-netlify], form[data-preview]').forEach(f=>{
+// Lead form: on getflowoutreach.com it sends for real (FormSubmit emails it to Flow).
+// Anywhere else (like a preview copy) show a note and send nothing.
+const live=/(^|\.)getflowoutreach\.com$/.test(location.hostname);
+document.querySelectorAll('form.lead').forEach(f=>{
   f.addEventListener('submit',e=>{
     if(live && !f.hasAttribute('data-preview')) return;
     e.preventDefault();
-    const ok=f.querySelector('.form-ok');
-    if(ok) ok.hidden=false;
+    const ok=f.querySelector('.form-ok'); if(ok) ok.hidden=false;
   });
 });
 
