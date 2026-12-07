@@ -27,30 +27,72 @@ if(burger){
   window.addEventListener('pageshow',()=>setMenu(false));
 }
 
-// Lead form: on getflowoutreach.com it sends for real (FormSubmit emails it to Flow).
+// Our calendar booking page. Leave it empty while the calendar is off.
+// When a calendar link works again, paste it here and the "Pick a time" button shows up.
+const FLOW_CALENDAR='';
+const FLOW_EMAIL='guy@tryflowoutreach.com';
+
+// Lead forms: on getflowoutreach.com they send for real (FormSubmit emails them to Flow).
+// If FormSubmit is down or slow, the visitor is never stuck: we open their email app
+// with the same message filled in, and show other ways to reach us.
 // Anywhere else (like a preview copy) show a note and send nothing.
 const live=/(^|\.)getflowoutreach\.com$/.test(location.hostname);
 document.querySelectorAll('form.lead').forEach(f=>{
+  const btn=f.querySelector('button[type="submit"]');
   f.addEventListener('submit',e=>{
-    if(live && !f.hasAttribute('data-preview')){
-      // Tuck a copy of the answers into the email so Flow HQ can add the lead by itself.
-      try{
-        const v=n=>{const x=f.elements[n];return x?String(x.value||'').trim():'';};
-        const d={name:v('name'),email:v('email'),business:v('business'),phone:v('phone'),goal:v('goal'),location:v('location'),message:v('message'),page:location.pathname};
-        const b=new TextEncoder().encode(JSON.stringify(d));let bin='';b.forEach(c=>bin+=String.fromCharCode(c));
-        const code=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-        let h=f.querySelector('input[name="flow_lead"]');
-        if(!h){h=document.createElement('input');h.type='hidden';h.name='flow_lead';f.appendChild(h);}
-        h.value='FLOWLEAD:'+code+':END';
-        const sub=f.querySelector('input[name="_subject"]');
-        if(sub && d.name) sub.value=(f.dataset.subject||'New Book a call request')+': '+(d.business?d.name+' ('+d.business+')':d.name);
-      }catch(err){}
-      return;
-    }
     e.preventDefault();
-    const ok=f.querySelector('.form-ok'); if(ok) ok.hidden=false;
+    if(!live || f.hasAttribute('data-preview')){const ok=f.querySelector('.form-ok'); if(ok) ok.hidden=false; return;}
+    const v=n=>{const x=f.elements[n];return x?String(x.value||'').trim():'';};
+    if(v('_honey')) return;
+    const d={name:v('name'),email:v('email'),business:v('business'),phone:v('phone'),goal:v('goal'),best_time:v('best_time'),location:v('location'),message:v('message'),page:location.pathname};
+    let marker='';
+    try{
+      const b=new TextEncoder().encode(JSON.stringify(d));let bin='';b.forEach(c=>bin+=String.fromCharCode(c));
+      marker='FLOWLEAD:'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+':END';
+    }catch(err){}
+    const base=(/call/i.test(d.goal)?'New Book a call request':(f.dataset.subject||'New request'));
+    const subject=base+': '+(d.business?d.name+' ('+d.business+')':(d.name||'website'));
+    const fd=new FormData(f);
+    fd.set('_subject',subject); fd.set('flow_lead',marker); fd.delete('_next');
+    const next=(f.elements['_next']&&f.elements['_next'].value)||'thanks.html';
+    const mailBody=['Name: '+d.name,'Email: '+d.email,'Business: '+d.business,'Phone: '+d.phone,'Interested in: '+d.goal,
+      d.best_time?'Best time: '+d.best_time:'',d.location?'Location: '+d.location:'','','Message:',d.message,'','(sent from '+location.hostname+d.page+')',marker].filter((x,i)=>x!==''||i>6).join('\n');
+    const mailto='mailto:'+FLOW_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(mailBody);
+    const fallback=()=>{
+      if(btn){btn.disabled=false;btn.textContent=btn.dataset.label||btn.textContent;}
+      let box=f.querySelector('.form-fallback');
+      if(!box){box=document.createElement('div');box.className='form-fallback';f.appendChild(box);}
+      box.innerHTML='<b>Our form did not go through.</b> Please send it by email instead. We already filled it in for you.'+
+        '<div class="ff-btns"><a class="btn" href="'+mailto.replace(/"/g,'&quot;')+'">Send by email →</a>'+
+        '<a class="btn ghost" href="https://instagram.com/flowoutreachnc" target="_blank" rel="noopener">DM us on Instagram</a></div>'+
+        '<span>Or write to <a href="mailto:'+FLOW_EMAIL+'">'+FLOW_EMAIL+'</a></span>';
+      box.hidden=false; box.scrollIntoView({behavior:'smooth',block:'center'});
+      try{location.href=mailto;}catch(err){}
+    };
+    if(btn){btn.dataset.label=btn.dataset.label||btn.textContent;btn.disabled=true;btn.textContent='Sending…';}
+    const ctl=('AbortController' in window)?new AbortController():null;
+    const timer=setTimeout(()=>{if(ctl) ctl.abort();},12000);
+    fetch('https://formsubmit.co/ajax/'+FLOW_EMAIL,{method:'POST',body:fd,headers:{'Accept':'application/json'},signal:ctl?ctl.signal:undefined})
+      .then(r=>r.json().catch(()=>({})).then(j=>{clearTimeout(timer); if(r.ok && String(j.success)==='true'){location.href=next;} else fallback();}))
+      .catch(()=>{clearTimeout(timer);fallback();});
   });
 });
+
+// Book a call page: pre-pick "Book a call" when someone came from a Book a call button,
+// and show the calendar button only when FLOW_CALENDAR is set.
+(function(){
+  const goal=document.getElementById('f-goal');
+  if(goal && /[?&]call=1/.test(location.search)){
+    for(const o of goal.options){ if(/call/i.test(o.text)){ goal.value=o.value||o.text; break; } }
+  }
+  document.querySelectorAll('[data-calendar]').forEach(a=>{
+    if(FLOW_CALENDAR){a.href=FLOW_CALENDAR;a.target='_blank';a.rel='noopener';a.hidden=false;} else a.hidden=true;
+  });
+  document.querySelectorAll('[data-no-calendar]').forEach(a=>{
+    if(FLOW_CALENDAR){a.hidden=true;return;}
+    a.addEventListener('click',()=>{ if(goal){ for(const o of goal.options){ if(/call/i.test(o.text)){ goal.value=o.value||o.text; break; } } } });
+  });
+})();
 
 // Reel tiles still waiting for a link do nothing when tapped
 document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
@@ -71,7 +113,7 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
 /* Flow helper: a small guide in the corner that asks what you need and sends you to the right place */
 (function(){
   if(document.getElementById('fh')) return;
-  const CAL='https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F';
+  const CAL=FLOW_CALENDAR||'book-a-call.html?call=1#lead';
   const steps={
     start:{q:"Hey! I'm the Flow helper. What do you need help with?",a:[['More views and followers','content'],['A new website or app','build'],['More customers and leads','outreach'],['Free tips to go viral','free'],['Just want to talk','talk']]},
     content:{q:"We film, edit and post content for you. Our own pages have 20M+ views. Want to talk about your brand?",a:[['Book a call',CAL],['See our videos','index.html#work'],['Join the waitlist','book-a-call.html']]},

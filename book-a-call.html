@@ -19,7 +19,7 @@
     <a class="brand" href="./" aria-label="Flow Outreach home"><svg class="sun" viewBox="0 0 200 200" data-rays="36" aria-hidden="true"></svg><b>FLOW<sup>™</sup></b></a>
     <ul class="menu"><li><a class="hot" href="viral-kit.html">Viral Kit</a></li><li><a href="shop.html">Shop</a></li><li><a href="what-we-do.html">What We Do</a></li><li><a href="index.html#work">Our Work</a></li><li><a href="how-it-works.html">How It Works</a></li><li><a href="about.html">About</a></li></ul>
     <div class="nav-right">
-      <a class="btn sm" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a call</a>
+      <a class="btn sm" href="book-a-call.html?call=1#lead">Book a call</a>
       <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
     </div>
   </div>
@@ -28,7 +28,7 @@
   <div class="wrap">
     <ul><li><a href="viral-kit.html">Viral Kit</a></li><li><a href="shop.html">Shop</a></li><li><a href="what-we-do.html">What We Do</a></li><li><a href="index.html#work">Our Work</a></li><li><a href="build.html">Build</a></li><li><a href="content.html">Content</a></li><li><a href="outreach.html">Outreach</a></li><li><a href="how-it-works.html">How It Works</a></li><li><a href="about.html">About</a></li></ul>
     <div class="drawer-cta">
-      <a class="btn" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a call</a>
+      <a class="btn" href="book-a-call.html?call=1#lead">Book a call</a>
       <a class="btn ghost" href="book-a-call.html">Join the waitlist</a>
     </div>
   </div>
@@ -36,12 +36,12 @@
 <main id="main">
 <section class="band contact" style="padding-top:72px"><div class="wrap contact-grid">
   <div>
-    <div class="crumb"><a href="./">Home</a> / <b>Join the waitlist</b></div>
-    <h2>Join the <em>waitlist.</em></h2>
+    <div class="crumb"><a href="./">Home</a> / <b>Book a call</b></div>
+    <h2>Book a call or join the <em>waitlist.</em></h2>
     <p>We only work with a few brands at a time, so every client gets our full team. Tell us about your business and we'll reach out when a spot opens.</p>
-    <ul class="ticks" style="margin-top:28px"><li><div><b>A few spots at a time</b><span>We treat every brand like family, so we keep our list small.</span></div></li><li><div><b>Want to talk now?</b><span>Book a time on our calendar, or join the list and we'll reply within one business day.</span></div></li></ul>
-    <div class="book-now"><a class="btn" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book your call →</a><span>Pick a time for a free 30-minute call with Flow on Google Meet.</span></div>
-    <p class="mail-us">Or join the waitlist with the form. Rather email us? <a href="mailto:guy@tryflowoutreach.com">guy@tryflowoutreach.com</a></p>
+    <ul class="ticks" style="margin-top:28px"><li><div><b>A few spots at a time</b><span>We treat every brand like family, so we keep our list small.</span></div></li><li><div><b>Want to talk now?</b><span>Ask for a call with the form, or join the list. We reply within one business day.</span></div></li></ul>
+    <div class="book-now"><a class="btn" data-calendar hidden href="#lead">Pick a time on our calendar →</a><a class="btn" href="#lead" data-no-calendar>Book a call →</a><span>Fill in the form, pick "Book a call" and tell us your best time. We reply within one business day.</span></div>
+    <p class="mail-us">Rather email us? <a href="mailto:guy@tryflowoutreach.com">guy@tryflowoutreach.com</a> · or DM us on <a href="https://instagram.com/flowoutreachnc" target="_blank" rel="noopener">Instagram</a></p>
   </div>
   <form class="lead" id="lead" name="book-a-call" data-subject="New waitlist request" method="POST" action="https://formsubmit.co/guy@tryflowoutreach.com">
     <input type="hidden" name="_subject" value="New waitlist request from getflowoutreach.com">
@@ -57,10 +57,11 @@
       <label for="f-phone">Phone<input id="f-phone" name="phone" type="tel" placeholder="(555) 555-5555"></label>
     </div>
     <label for="f-goal">What are you interested in?
-      <select id="f-goal" name="goal"><option>Not sure yet</option><option>Build</option><option>Content</option><option>Outreach</option><option>All of it</option></select>
+      <select id="f-goal" name="goal"><option>Not sure yet</option><option>Book a call</option><option>Build</option><option>Content</option><option>Outreach</option><option>All of it</option></select>
     </label>
+    <label for="f-time">Best time to call (if you want a call)<input id="f-time" name="best_time" placeholder="Example: weekdays after 3pm"></label>
     <label for="f-msg">Tell us about your business<textarea id="f-msg" name="message" placeholder="Where are you now and where do you want to be?"></textarea></label>
-    <button class="btn" type="submit">Join the waitlist →</button>
+    <button class="btn" type="submit">Send →</button>
     <p class="sent form-ok" hidden>This is a preview copy of the site, so nothing was sent.</p>
   </form>
 </div></section></main>
@@ -75,7 +76,7 @@
     <div class="foot-cols">
       <div><h4>Explore</h4><ul><li><a href="./">Home</a></li><li><a href="viral-kit.html">Viral Kit</a></li><li><a href="how-it-works.html">How It Works</a></li><li><a href="about.html">About</a></li></ul></div>
       <div><h4>What we do</h4><ul><li><a href="what-we-do.html">Overview</a></li><li><a href="build.html">Build</a></li><li><a href="content.html">Content</a></li><li><a href="outreach.html">Outreach</a></li></ul></div>
-      <div><h4>Work with us</h4><ul><li><a href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a call</a></li><li><a href="mailto:guy@tryflowoutreach.com">Email us</a></li><li><a href="book-a-call.html">Join the waitlist</a></li><li><a href="shop.html">Shop</a></li></ul></div>
+      <div><h4>Work with us</h4><ul><li><a href="book-a-call.html?call=1#lead">Book a call</a></li><li><a href="mailto:guy@tryflowoutreach.com">Email us</a></li><li><a href="book-a-call.html">Join the waitlist</a></li><li><a href="shop.html">Shop</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
     </div>
     <div class="word" aria-hidden="true">FLOW<small>OUTREACH</small></div>
