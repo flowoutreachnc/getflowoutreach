@@ -22,6 +22,9 @@ if(burger){
   burger.addEventListener('click',()=>setMenu(!document.body.classList.contains('menu-open')));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
   window.addEventListener('resize',()=>{if(innerWidth>1080)setMenu(false)});
+  // Close the menu when a link in it is tapped, so it never stays over the page
+  document.querySelectorAll('#drawer a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+  window.addEventListener('pageshow',()=>setMenu(false));
 }
 
 // Lead form: on getflowoutreach.com it sends for real (FormSubmit emails it to Flow).
@@ -40,7 +43,7 @@ document.querySelectorAll('form.lead').forEach(f=>{
         if(!h){h=document.createElement('input');h.type='hidden';h.name='flow_lead';f.appendChild(h);}
         h.value='FLOWLEAD:'+code+':END';
         const sub=f.querySelector('input[name="_subject"]');
-        if(sub && d.name) sub.value='New Book a call request: '+(d.business?d.name+' ('+d.business+')':d.name);
+        if(sub && d.name) sub.value=(f.dataset.subject||'New Book a call request')+': '+(d.business?d.name+' ('+d.business+')':d.name);
       }catch(err){}
       return;
     }
