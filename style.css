@@ -561,3 +561,9 @@ a.browser{display:block;color:inherit;text-decoration:none}
 .form-fallback span{color:var(--soft)}
 .form-fallback a:not(.btn){color:var(--paper);text-decoration:underline}
 [hidden]{display:none!important}
+/* About: what we've done list */
+.done-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.done-list li{border:1px solid var(--line,#222);border-radius:16px;padding:18px 20px;display:grid;gap:4px;background:rgba(255,255,255,.02)}
+.done-list b{font-stretch:125%;font-weight:800;font-size:clamp(20px,2.2vw,26px);color:var(--paper,#fff)}
+.done-list li:first-child b{color:var(--blue)}
+.done-list span{color:var(--mute);font-size:15px}

@@ -32,6 +32,12 @@ if(burger){
 const FLOW_CALENDAR='https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F';
 const FLOW_EMAIL='guy@tryflowoutreach.com';
 
+// Stripe payment link for the 20M View Framework (starts with https://buy.stripe.com/).
+// Leave it empty until the link exists. Once it is set, the Get the framework button
+// goes straight to Stripe checkout instead of the request form.
+const FLOW_STRIPE_FRAMEWORK='';
+if(/^https:\/\/buy\.stripe\.com\//.test(FLOW_STRIPE_FRAMEWORK)){document.querySelectorAll('[data-stripe="framework"]').forEach(a=>{a.href=FLOW_STRIPE_FRAMEWORK;a.dataset.stripeLive='1';a.textContent='Buy for $4.99 →';});}
+
 // Lead forms: on getflowoutreach.com they send for real (FormSubmit emails them to Flow).
 // If FormSubmit is down or slow, the visitor is never stuck: we open their email app
 // with the same message filled in, and show other ways to reach us.
