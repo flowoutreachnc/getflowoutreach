@@ -29,7 +29,7 @@ if(burger){
 
 // Our calendar booking page. Leave it empty while the calendar is off.
 // When a calendar link works again, paste it here and the "Pick a time" button shows up.
-const FLOW_CALENDAR='';
+const FLOW_CALENDAR='https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F';
 const FLOW_EMAIL='guy@tryflowoutreach.com';
 
 // Lead forms: on getflowoutreach.com they send for real (FormSubmit emails them to Flow).
@@ -88,6 +88,7 @@ document.querySelectorAll('form.lead').forEach(f=>{
   document.querySelectorAll('[data-calendar]').forEach(a=>{
     if(FLOW_CALENDAR){a.href=FLOW_CALENDAR;a.target='_blank';a.rel='noopener';a.hidden=false;} else a.hidden=true;
   });
+  document.querySelectorAll('[data-calendar-text]').forEach(t=>{ t.hidden=!FLOW_CALENDAR; });
   document.querySelectorAll('[data-no-calendar]').forEach(a=>{
     if(FLOW_CALENDAR){a.hidden=true;return;}
     a.addEventListener('click',()=>{ if(goal){ for(const o of goal.options){ if(/call/i.test(o.text)){ goal.value=o.value||o.text; break; } } } });
