@@ -67,3 +67,40 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     n.textContent=3+rows.filter(r=>r.classList.contains('done')).length;
   },1500);
 })();
+
+/* Flow helper: a small guide in the corner that asks what you need and sends you to the right place */
+(function(){
+  if(document.getElementById('fh')) return;
+  const CAL='https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F';
+  const steps={
+    start:{q:"Hey! I'm the Flow helper. What do you need help with?",a:[['More views and followers','content'],['A new website or app','build'],['More customers and leads','outreach'],['Free tips to go viral','free'],['Just want to talk','talk']]},
+    content:{q:"We film, edit and post content for you. Our own pages have 20M+ views. Want to talk about your brand?",a:[['Book a call',CAL],['See our videos','index.html#work'],['Join the waitlist','book-a-call.html']]},
+    build:{q:"We build websites, apps and systems that turn views into customers. Like the Salt n Cocoa site.",a:[['Book a call',CAL],['See our websites','index.html#websites'],['Join the waitlist','book-a-call.html']]},
+    outreach:{q:"We reach out to the right people for you and follow up, so new customers keep coming in.",a:[['Book a call',CAL],['How outreach works','outreach.html'],['Join the waitlist','book-a-call.html']]},
+    free:{q:"Start with the free Viral Kit: 50 hooks and a checklist. Want the full playbook too?",a:[['Get the free kit','shop.html#viral-kit'],['See the shop','shop.html'],['Talk to us','talk']]},
+    talk:{q:"We only take a few brands at a time, so the fastest way is a quick call with Guy or Ilyas.",a:[['Book a call',CAL],['Email us','mailto:guy@tryflowoutreach.com'],['Join the waitlist','book-a-call.html']]}
+  };
+  const w=document.createElement('div'); w.id='fh';
+  w.innerHTML='<div class="fh-panel" role="dialog" aria-label="Flow helper" hidden><div class="fh-head"><b>Flow helper</b><button type="button" class="fh-x" aria-label="Close">×</button></div><div class="fh-body"></div></div><button type="button" class="fh-btn" aria-expanded="false">Need help? <span>Ask Flow</span></button>';
+  document.body.appendChild(w);
+  const panel=w.querySelector('.fh-panel'), body=w.querySelector('.fh-body'), btn=w.querySelector('.fh-btn');
+  function say(t,me){const p=document.createElement('p');p.className=me?'fh-me':'fh-bot';p.textContent=t;body.appendChild(p);}
+  function show(k){
+    const s=steps[k]; say(s.q);
+    const row=document.createElement('div'); row.className='fh-opts';
+    s.a.forEach(([label,go])=>{
+      const el=document.createElement(steps[go]?'button':'a');
+      el.textContent=label;
+      if(steps[go]){el.type='button';el.onclick=()=>{row.remove();say(label,1);show(go);};}
+      else{el.href=go; if(/^https?:/.test(go)){el.target='_blank';el.rel='noopener';}}
+      row.appendChild(el);
+    });
+    if(k!=='start'){const b=document.createElement('button');b.type='button';b.className='fh-back';b.textContent='Start over';b.onclick=()=>{body.innerHTML='';show('start');};row.appendChild(b);}
+    body.appendChild(row); body.scrollTop=body.scrollHeight;
+  }
+  function open(o){panel.hidden=!o;btn.setAttribute('aria-expanded',o);if(o&&!body.children.length)show('start');}
+  btn.onclick=()=>open(panel.hidden);
+  w.querySelector('.fh-x').onclick=()=>open(false);
+  // Say hi once per visit after a little while
+  try{ if(!sessionStorage.getItem('fhSeen')){ setTimeout(()=>{ if(panel.hidden && !document.body.classList.contains('menu-open')){ btn.classList.add('fh-wave'); } sessionStorage.setItem('fhSeen','1'); },8000);} }catch(e){}
+})();
