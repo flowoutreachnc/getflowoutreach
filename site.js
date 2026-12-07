@@ -64,7 +64,7 @@ document.querySelectorAll('form.lead').forEach(f=>{
       if(!box){box=document.createElement('div');box.className='form-fallback';f.appendChild(box);}
       box.innerHTML='<b>Our form did not go through.</b> Please send it by email instead. We already filled it in for you.'+
         '<div class="ff-btns"><a class="btn" href="'+mailto.replace(/"/g,'&quot;')+'">Send by email →</a>'+
-        '<a class="btn ghost" href="https://instagram.com/flowoutreachnc" target="_blank" rel="noopener">DM us on Instagram</a></div>'+
+        '<a class="btn ghost" href="https://instagram.com/getflowoutreach" target="_blank" rel="noopener">DM us on Instagram</a></div>'+
         '<span>Or write to <a href="mailto:'+FLOW_EMAIL+'">'+FLOW_EMAIL+'</a></span>';
       box.hidden=false; box.scrollIntoView({behavior:'smooth',block:'center'});
       try{location.href=mailto;}catch(err){}
