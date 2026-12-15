@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Post-payment download page and the Framework file. Not for search.
+Disallow: /thanks-framework-e85c15707d76.html
+Disallow: /assets/488c960e19a5/
+
+Sitemap: https://getflowoutreach.com/sitemap.xml
