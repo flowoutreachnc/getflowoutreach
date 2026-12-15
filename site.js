@@ -32,6 +32,19 @@ if(burger){
 const FLOW_CALENDAR='https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F';
 const FLOW_EMAIL='guy@tryflowoutreach.com';
 
+// Tap-to-call. No phone number is published on the site, so leave this empty.
+// The Call button stays hidden until this is a real number, for example '(919) 555-0100'.
+const FLOW_PHONE = '';
+
+// Flow HQ CRM. Disabled while this is empty.
+// When set to a URL, each lead submission is also POSTed as JSON.
+// This call fails silently and never blocks the FormSubmit email.
+const FLOW_HQ_LEADS_ENDPOINT = '';
+
+// Free Viral Kit video. Paste a YouTube embed URL to replace the coming-soon placeholder.
+// Example: https://www.youtube.com/embed/VIDEO_ID
+const FLOW_KIT_VIDEO = '';
+
 // Stripe payment link for the 20M View Framework (starts with https://buy.stripe.com/).
 // Leave it empty until the link exists. Once it is set, the Get the framework button
 // goes straight to Stripe checkout instead of the request form.
@@ -76,6 +89,11 @@ document.querySelectorAll('form.lead').forEach(f=>{
       try{location.href=mailto;}catch(err){}
     };
     if(btn){btn.dataset.label=btn.dataset.label||btn.textContent;btn.disabled=true;btn.textContent='Sending…';}
+    if(FLOW_HQ_LEADS_ENDPOINT){
+      try{
+        fetch(FLOW_HQ_LEADS_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),keepalive:true}).catch(function(){});
+      }catch(err){}
+    }
     const ctl=('AbortController' in window)?new AbortController():null;
     const timer=setTimeout(()=>{if(ctl) ctl.abort();},12000);
     fetch('https://formsubmit.co/ajax/'+FLOW_EMAIL,{method:'POST',body:fd,headers:{'Accept':'application/json'},signal:ctl?ctl.signal:undefined})
@@ -101,6 +119,52 @@ document.querySelectorAll('form.lead').forEach(f=>{
   });
 })();
 
+// Header, menu and footer "Book a call" opens the same free 30-min calendar.
+document.querySelectorAll('[data-book]').forEach(a=>{
+  if(FLOW_CALENDAR){a.href=FLOW_CALENDAR;a.target='_blank';a.rel='noopener';}
+  else{a.href='book-a-call.html?call=1#lead';a.removeAttribute('target');}
+});
+
+// Call button stays hidden until FLOW_PHONE is a real published number.
+(function(){
+  const raw=String(FLOW_PHONE||'').trim();
+  document.querySelectorAll('[data-phone]').forEach(a=>{
+    if(!raw){a.hidden=true;return;}
+    a.href='tel:'+raw.replace(/[^\d+]/g,'');
+    a.hidden=false;
+    if(!a.getAttribute('aria-label')) a.setAttribute('aria-label','Call '+raw);
+  });
+})();
+
+// Viral Kit video: empty FLOW_KIT_VIDEO keeps the coming-soon placeholder.
+(function(){
+  const raw=String(FLOW_KIT_VIDEO||'').trim();
+  const ok=/^https:\/\/(www\.)?youtube(-nocookie)?\.com\/embed\/[A-Za-z0-9_-]{6,}(\?[^\s]*)?$/.test(raw);
+  document.querySelectorAll('[data-kit-video]').forEach(slot=>{
+    if(!ok) return;
+    const frame=document.createElement('iframe');
+    frame.src=raw;
+    frame.title='How to get a viral video and grow your presence';
+    frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    frame.allowFullscreen=true;
+    frame.loading='lazy';
+    frame.referrerPolicy='strict-origin-when-cross-origin';
+    const soon=slot.querySelector('.video-soon');
+    if(soon) soon.hidden=true;
+    slot.appendChild(frame);
+  });
+  if(!ok) return;
+  document.querySelectorAll('[data-kit-soon]').forEach(el=>{
+    el.textContent='';
+    el.append('Free video: ');
+    const link=document.createElement('a');
+    link.href='viral-kit.html#free-video';
+    link.textContent='How to get a viral video and grow your presence';
+    el.append(link);
+    el.append('.');
+  });
+})();
+
 // Reel tiles still waiting for a link do nothing when tapped
 document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
 
@@ -117,17 +181,20 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
   },1500);
 })();
 
-/* Flow helper: a small guide in the corner that asks what you need and sends you to the right place */
+/* Flow helper: answers the common questions, then ends at the free call */
 (function(){
   if(document.getElementById('fh')) return;
   const CAL=FLOW_CALENDAR||'book-a-call.html?call=1#lead';
+  const BOOK=['Book a free call',CAL];
   const steps={
-    start:{q:"Hey! I'm the Flow helper. What do you need help with?",a:[['More views and followers','content'],['A new website or app','build'],['More customers and leads','outreach'],['Free tips to go viral','free'],['Just want to talk','talk']]},
-    content:{q:"We film, edit and post content for you. Our own pages have 20M+ views. Want to talk about your brand?",a:[['Book a call',CAL],['See our videos','index.html#work'],['Join the waitlist','book-a-call.html']]},
-    build:{q:"We build websites, apps and systems that turn views into customers. Like the Salt n Cocoa site.",a:[['Book a call',CAL],['See our websites','index.html#websites'],['Join the waitlist','book-a-call.html']]},
-    outreach:{q:"We reach out to the right people for you and follow up, so new customers keep coming in.",a:[['Book a call',CAL],['How outreach works','outreach.html'],['Join the waitlist','book-a-call.html']]},
-    free:{q:"Start with the free Viral Kit: 50 hooks and a checklist. Want the full playbook too?",a:[['Get the free kit','shop.html#viral-kit'],['See the shop','shop.html'],['Talk to us','talk']]},
-    talk:{q:"We only take a few brands at a time, so the fastest way is a quick call with Guy or Ilyas.",a:[['Book a call',CAL],['Email us','mailto:guy@tryflowoutreach.com'],['Join the waitlist','book-a-call.html']]}
+    start:{q:"Hey. Flow helps local businesses with two things. First, organic leads. Then, better systems. What do you want to know?",a:[['What Flow does','what'],['Build, Content, Outreach','services'],['The free call','call'],['The Kit and Framework','products'],BOOK]},
+    what:{q:"Organic leads come first: content and outreach that get you found. Then websites, booking and follow-up, so every lead gets an answer. We only take a few brands at a time, from Raleigh. The next step is a free 30-minute call.",a:[['Build, Content, Outreach','services'],['The free call','call'],BOOK]},
+    services:{q:"Content and Outreach bring the organic leads. Build is the systems side: websites, apps, booking and follow-up. Guy leads Build. Ilyas leads Content. Outreach is done for you. You can start with one, or we can run all three.",a:[['Build','build'],['Content','content'],['Outreach','outreach'],BOOK]},
+    build:{q:"Build is websites, apps, booking and follow-up, so a lead doesn't sit there. Guy leads it. Like the Salt n Cocoa site. A free call is how we see what you actually need.",a:[['See Build','build.html'],BOOK]},
+    content:{q:"Content is us coming to your business, then shooting, editing and posting so people stop and watch. Ilyas leads it. Our own pages have 20M+ views. A free call is how we plan your shoot.",a:[['See Content','content.html'],BOOK]},
+    outreach:{q:"Outreach is us reaching the people most likely to buy, then following up so new customers keep coming in. It's done for you. A free call is how we map who to contact.",a:[['See Outreach','outreach.html'],BOOK]},
+    call:{q:"The call is 30 minutes, free, on Google Meet. We start with organic leads, then the systems that would help. You leave with clear next steps. No pressure, and we only take a few brands at a time.",a:[['Email us','mailto:guy@tryflowoutreach.com'],BOOK]},
+    products:{q:"The Viral Kit is free: 50 hooks and a checklist. The 20M View Framework is $4.99, the playbook behind 20M+ views on our own pages. A free video, How to get a viral video and grow your presence, is coming soon. When you want a hand with it, book a free call.",a:[['Get the free Kit','shop.html#viral-kit'],['See the Framework','shop.html#framework'],BOOK]}
   };
   const w=document.createElement('div'); w.id='fh';
   w.innerHTML='<div class="fh-panel" role="dialog" aria-label="Flow helper" hidden><div class="fh-head"><b>Flow helper</b><button type="button" class="fh-x" aria-label="Close">×</button></div><div class="fh-body"></div></div><button type="button" class="fh-btn" aria-expanded="false">Need help? <span>Ask Flow</span></button>';
@@ -137,6 +204,7 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
   function show(k){
     const s=steps[k]; say(s.q);
     const row=document.createElement('div'); row.className='fh-opts';
+    if(k!=='start'){const b=document.createElement('button');b.type='button';b.className='fh-back';b.textContent='Start over';b.onclick=()=>{body.innerHTML='';show('start');};row.appendChild(b);}
     s.a.forEach(([label,go])=>{
       const el=document.createElement(steps[go]?'button':'a');
       el.textContent=label;
@@ -144,10 +212,17 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
       else{el.href=go; if(/^https?:/.test(go)){el.target='_blank';el.rel='noopener';}}
       row.appendChild(el);
     });
-    if(k!=='start'){const b=document.createElement('button');b.type='button';b.className='fh-back';b.textContent='Start over';b.onclick=()=>{body.innerHTML='';show('start');};row.appendChild(b);}
     body.appendChild(row); body.scrollTop=body.scrollHeight;
   }
   function open(o){panel.hidden=!o;btn.setAttribute('aria-expanded',o);if(o&&!body.children.length)show('start');}
+  function place(){
+    const spot=document.querySelector('.book-page .book-now');
+    const narrow=matchMedia('(max-width:760px)').matches;
+    if(spot && narrow){spot.after(w);w.classList.add('fh-inline');}
+    else{document.body.appendChild(w);w.classList.remove('fh-inline');}
+  }
+  place();
+  window.addEventListener('resize',place);
   btn.onclick=()=>open(panel.hidden);
   w.querySelector('.fh-x').onclick=()=>open(false);
   // Say hi once per visit after a little while
