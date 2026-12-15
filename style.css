@@ -285,9 +285,21 @@ footer{border-top:1px solid var(--line);padding-block:56px 32px}
 .kit-box h3{font-stretch:115%;font-size:26px}
 .kit-box p{color:#4b5262;margin:0}
 
-.prose{max-width:720px}
-.prose h2{font-stretch:115%;font-size:26px;margin:36px 0 10px}
-.prose p{color:var(--soft)}
+.prose{max-width:720px;overflow-wrap:break-word}
+.prose h2{font-stretch:115%;font-size:26px;margin:36px 0 10px;scroll-margin-top:calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 20px)}
+.prose h3{font-stretch:112%;font-size:20px;margin:22px 0 8px;scroll-margin-top:calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 20px)}
+.prose p,.prose li{color:var(--soft)}
+.prose a{color:var(--blue-soft);text-underline-offset:3px}
+.prose a:hover{color:var(--paper)}
+.prose a.btn,.prose a.btn:hover{color:#fff}
+.prose ul,.prose ol{margin:8px 0 18px;padding-left:1.25em}
+.prose li{margin:8px 0}
+.prose li::marker{color:var(--blue-soft)}
+.prose .meta{font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--mute);margin:0 0 22px}
+.prose .callout{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:18px 20px;margin:8px 0 22px}
+.prose .callout p:last-child{margin-bottom:0}
+.prose code{font-family:var(--mono);font-size:.9em;color:var(--paper)}
+.prose b{color:var(--paper);font-weight:700}
 .note{border:1px dashed #3a404b;border-radius:14px;padding:16px 18px;color:var(--soft);font-size:15px;margin-bottom:24px}
 
 .auth{max-width:440px}
