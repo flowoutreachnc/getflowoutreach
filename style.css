@@ -557,6 +557,15 @@ section[id]{scroll-margin-top:calc(var(--nav-h) + 12px)}
   #fh.fh-inline{position:static;margin:16px 0 4px;align-items:flex-start;z-index:auto}
   #fh.fh-inline .fh-panel{width:min(340px,calc(100vw - 40px))}
 }
+@media (max-width:360px){
+  .topbar .wrap{padding-left:10px;padding-right:10px}
+  .nav,.nav-right{gap:6px}
+  .brand svg{width:24px;height:24px}
+  .brand b{font-size:13px;letter-spacing:.08em}
+  .nav .btn.book{padding:8px 10px;font-size:13px}
+  .nav .btn.tel{padding:8px 11px;font-size:15px;min-height:44px}
+  .burger{width:40px;height:40px}
+}
 
 /* AI ads */
 .adgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}

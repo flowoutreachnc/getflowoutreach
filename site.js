@@ -32,9 +32,8 @@ if(burger){
 const FLOW_CALENDAR='https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F';
 const FLOW_EMAIL='guy@tryflowoutreach.com';
 
-// Tap-to-call. No phone number is published on the site, so leave this empty.
-// The Call button stays hidden until this is a real number, for example '(919) 555-0100'.
-const FLOW_PHONE = '';
+// Tap-to-call. Shown in the header and footer. Leave empty to hide the Call button.
+const FLOW_PHONE = '(919) 932-0644';
 
 // Flow HQ CRM. Disabled while this is empty.
 // When set to a URL, each lead submission is also POSTed as JSON.
@@ -125,14 +124,18 @@ document.querySelectorAll('[data-book]').forEach(a=>{
   else{a.href='book-a-call.html?call=1#lead';a.removeAttribute('target');}
 });
 
-// Call button stays hidden until FLOW_PHONE is a real published number.
+// Call button stays hidden until FLOW_PHONE is set. A 10-digit US number becomes tel:+1...
 (function(){
   const raw=String(FLOW_PHONE||'').trim();
   document.querySelectorAll('[data-phone]').forEach(a=>{
     if(!raw){a.hidden=true;return;}
-    a.href='tel:'+raw.replace(/[^\d+]/g,'');
+    let digits=raw.replace(/[^\d]/g,'');
+    if(digits.length===10) digits='+1'+digits;
+    else if(digits.length===11 && digits.charAt(0)==='1') digits='+'+digits;
+    else if(raw.charAt(0)==='+') digits='+'+digits;
+    a.href='tel:'+digits;
     a.hidden=false;
-    if(!a.getAttribute('aria-label')) a.setAttribute('aria-label','Call '+raw);
+    a.setAttribute('aria-label','Call '+raw);
   });
 })();
 

@@ -12,11 +12,11 @@ The download button points at:
 
 `/assets/488c960e19a5/flow-20m-view-framework.pdf`
 
-Drop the PDF at `assets/488c960e19a5/flow-20m-view-framework.pdf`. The page does not call Stripe. It stays off the sitemap and out of search (`noindex`).
+The PDF is at `assets/488c960e19a5/flow-20m-view-framework.pdf`. The page does not call Stripe. It stays off the sitemap and out of search (`noindex`).
 
 ## site.js config
 
-- `FLOW_PHONE` is empty. No phone number is published on the site (the book-a-call field only has a `(555) 555-5555` placeholder), so the Call button stays hidden. Paste a real number here only after it is published.
+- `FLOW_PHONE` is `(919) 932-0644`. The Call button uses `tel:+19199320644`. Leave the constant empty to hide it.
 - `FLOW_HQ_LEADS_ENDPOINT` is empty. When set to a URL, each live form submission is also POSTed as JSON. Failures are ignored and never block FormSubmit.
 - `FLOW_KIT_VIDEO` is empty. Paste a YouTube embed URL (for example `https://www.youtube.com/embed/VIDEO_ID`) to replace the coming-soon video on the Viral Kit page.
 - `FLOW_CALENDAR` is the free 30-minute Google Calendar link used by every Book a call button in the header and footer.

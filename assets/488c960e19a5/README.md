@@ -1,6 +1,6 @@
 # Framework PDF
 
-Put the 20M View Framework file here, with this exact name:
+The 20M View Framework file is here, with this exact name:
 
 `flow-20m-view-framework.pdf`
 
