@@ -67,18 +67,13 @@
   <a class="demo-thumb reveal" href="https://motors-demo-kappa.vercel.app/" target="_blank" rel="noopener">
     <img src="../img/flow-outreach-demo-thumbnail.png" alt="Flow Outreach Lotline demo, with recent inventory and today's follow-ups. Click to open the live demo." width="1280" height="1078">
   </a>
-  <p class="dealer-caption reveal">Click through the demo, or <a data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">book a live demo</a> and we will walk you through it.</p>
+  <p class="dealer-caption reveal">Click through the demo, or book a live demo.</p>
   <div class="dealer-video" data-dealer-video="demo" hidden></div>
   <div class="dealer-video" data-dealer-video="founders" hidden></div>
 </div></section>
 
-<section class="dealer-block" id="get"><div class="wrap">
-  <h2 class="reveal">What you get.</h2>
-  <div class="dealer-tiles">
-    <button class="reveal" type="button" data-feature="website"><h3>Website</h3><p>Done for you.</p></button>
-    <button class="reveal" type="button" data-feature="crm"><h3>CRM</h3><p>Done for you.</p></button>
-    <button class="reveal" type="button" data-feature="listings"><h3>Listings</h3><p>Done for you.</p></button>
-  </div>
+<section class="dealer-block dealer-get" id="get"><div class="wrap">
+  <p class="dealer-gets reveal">Website · CRM · Listings — done for you, customizable.</p>
 </div></section>
 
 <section class="dealer-block" id="guarantee"><div class="wrap">
@@ -101,49 +96,10 @@
   </div>
 </div></section>
 
-<section class="dealer-block" id="book"><div class="wrap dealer-book">
-  <div class="reveal">
-    <h2>Book a call.</h2>
-    <p>Live demo by phone, or in person at your lot in the Raleigh, Wake Forest, or Cary area.</p>
+<section class="dealer-block" id="book"><div class="wrap dealer-close reveal">
+  <div class="ctas">
     <a class="btn" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a>
-  </div>
-  <div class="reveal" id="waitlist">
-    <form class="lead dealer-waitlist" id="dealer-waitlist" name="founding-dealer-waitlist" data-subject="New Founding Dealer Waitlist" data-waitlist="1" method="POST" action="https://formsubmit.co/guy@tryflowoutreach.com">
-      <input type="hidden" name="_subject" value="New Founding Dealer Waitlist">
-      <input type="hidden" name="_next" value="thanks/">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="goal" value="Founding Dealer Waitlist">
-      <input type="hidden" name="interest" value="Founding Dealer Waitlist">
-      <input type="hidden" name="source" value="Founding Dealer Waitlist">
-      <input type="hidden" name="page_url" value="">
-      <input type="hidden" name="utm_source" value="">
-      <input type="hidden" name="utm_medium" value="">
-      <input type="hidden" name="utm_campaign" value="">
-      <p hidden><label>Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label></p>
-      <p class="dealer-fallback">Or reserve with this short form.</p>
-      <label for="d-name">Name<input id="d-name" name="name" required autocomplete="name" placeholder="Your name"></label>
-      <label for="d-dealer">Dealership<input id="d-dealer" name="business" required autocomplete="organization" placeholder="Dealership name"></label>
-      <label for="d-phone">Phone<input id="d-phone" name="phone" type="tel" required autocomplete="tel" placeholder="Your phone"></label>
-      <label for="d-email">Email<input id="d-email" name="email" type="email" required autocomplete="email" placeholder="you@dealership.com"></label>
-      <button class="btn" type="submit">Reserve your spot</button>
-    </form>
-  </div>
-</div></section>
-
-<section class="dealer-block" id="faq"><div class="wrap">
-  <div class="faq dealer-faq">
-    <details class="reveal">
-      <summary>What do I get?</summary>
-      <p>A website, CRM, and listings under your brand. Flow Outreach loads your lot and runs it.</p>
-    </details>
-    <details class="reveal">
-      <summary>What if it doesn't work?</summary>
-      <p>10 real buyer leads in your first 60 days, or we keep working for free until you get them.</p>
-    </details>
-    <details class="reveal">
-      <summary>Is there a contract?</summary>
-      <p>3 months, then month to month at your locked price.</p>
-    </details>
+    <a class="btn ghost" data-reserve href="#waitlist">Reserve your spot</a>
   </div>
 </div></section>
 </main>
@@ -179,20 +135,31 @@
     <p class="eyebrow">Founding dealers</p>
     <h2 id="dealer-waitlist-title">Reserve your spot.</h2>
     <p>Spots are limited. Send this short form and Flow Outreach will follow up.</p>
-    <div id="dealer-waitlist-slot"></div>
+    <form class="lead dealer-waitlist" id="dealer-waitlist" name="founding-dealer-waitlist" data-subject="New Founding Dealer Waitlist" data-waitlist="1" method="POST" action="https://formsubmit.co/guy@tryflowoutreach.com">
+      <input type="hidden" name="_subject" value="New Founding Dealer Waitlist">
+      <input type="hidden" name="_next" value="thanks/">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="goal" value="Founding Dealer Waitlist">
+      <input type="hidden" name="interest" value="Founding Dealer Waitlist">
+      <input type="hidden" name="source" value="Founding Dealer Waitlist">
+      <input type="hidden" name="page_url" value="">
+      <input type="hidden" name="utm_source" value="">
+      <input type="hidden" name="utm_medium" value="">
+      <input type="hidden" name="utm_campaign" value="">
+      <p hidden><label>Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label></p>
+      <label for="d-name">Name<input id="d-name" name="name" required autocomplete="name" placeholder="Your name"></label>
+      <label for="d-dealer">Dealership<input id="d-dealer" name="business" required autocomplete="organization" placeholder="Dealership name"></label>
+      <label for="d-phone">Phone<input id="d-phone" name="phone" type="tel" required autocomplete="tel" placeholder="Your phone"></label>
+      <label for="d-email">Email<input id="d-email" name="email" type="email" required autocomplete="email" placeholder="you@dealership.com"></label>
+      <button class="btn" type="submit">Reserve your spot</button>
+    </form>
   </div>
 </div>
-
-<div class="dealer-modal" id="dealer-feature-modal" hidden>
-  <div class="dealer-modal-card dealer-modal-wide" role="dialog" aria-modal="true" aria-labelledby="dealer-feature-title">
-    <button type="button" class="dealer-x" data-close-modal aria-label="Close">×</button>
-    <p class="eyebrow">Customizable</p>
-    <h2 id="dealer-feature-title"></h2>
-    <p id="dealer-feature-copy"></p>
-    <div class="dealer-feature-shots" id="dealer-feature-shots"></div>
-    <a class="btn ghost" href="https://motors-demo-kappa.vercel.app/" target="_blank" rel="noopener">Open the live demo</a>
-  </div>
-</div>
+<noscript>
+  <section class="dealer-block" id="waitlist"><div class="wrap">
+    <p>Reserve your spot by emailing <a href="mailto:guy@tryflowoutreach.com">guy@tryflowoutreach.com</a>.</p>
+  </div></section>
+</noscript>
 <script src="../site.js"></script>
 </body>
 </html>

@@ -412,9 +412,6 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
   };
   const closeModals=()=>{
     document.querySelectorAll('.dealer-modal').forEach(m=>{ m.hidden=true; });
-    const form=document.getElementById('dealer-waitlist');
-    const home=document.getElementById('waitlist');
-    if(form && home && form.parentElement!==home) home.appendChild(form);
     lockScroll(false);
   };
   const openModal=modal=>{
@@ -453,14 +450,12 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
   const openWaitlist=()=>{
     if(stripe){ window.open(pay,'_blank','noopener'); return; }
     const form=document.getElementById('dealer-waitlist');
-    const slot=document.getElementById('dealer-waitlist-slot');
-    if(!waitModal || !form || !slot){
+    if(!waitModal || !form){
       const target=document.getElementById('waitlist')||document.getElementById('dealer-waitlist');
       if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
       return;
     }
     openModal(waitModal);
-    slot.appendChild(form);
     const first=form.querySelector('input[name="name"]');
     if(first) first.focus();
   };
@@ -473,35 +468,6 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     });
   });
   if(location.hash==='#waitlist' && !stripe && document.getElementById('dealer-waitlist')) openWaitlist();
-  const features={
-    website:{
-      title:'Website',
-      copy:'A dealer website under your brand, with your cars and a clear way to inquire. Customizable to your lot.',
-      shots:[['../img/dealer-preview-website.jpg','Pinecrest Auto demo website']]
-    },
-    crm:{
-      title:'CRM',
-      copy:'Lotline inbox and pipeline for every buyer message and follow-up. Shown here on the fictional Pinecrest Auto demo. Customizable to how your lot sells.',
-      shots:[['../img/dealer-preview-inbox.jpg','Lotline inbox on the Pinecrest Auto demo'],['../img/dealer-preview-pipeline.jpg','Lotline pipeline on the Pinecrest Auto demo']]
-    },
-    listings:{
-      title:'Listings',
-      copy:'Inventory listings with photos, price, and details shoppers can browse. Customizable to your cars.',
-      shots:[['../img/dealer-preview-listings.jpg','Pinecrest Auto demo inventory listings']]
-    }
-  };
-  const featureModal=document.getElementById('dealer-feature-modal');
-  document.querySelectorAll('[data-feature]').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      const item=features[btn.getAttribute('data-feature')];
-      if(!item || !featureModal) return;
-      featureModal.querySelector('#dealer-feature-title').textContent=item.title;
-      featureModal.querySelector('#dealer-feature-copy').textContent=item.copy;
-      const shots=featureModal.querySelector('#dealer-feature-shots');
-      shots.innerHTML=item.shots.map(([src,alt])=>'<img src="'+src+'" alt="'+alt+'">').join('');
-      openModal(featureModal);
-    });
-  });
   document.querySelectorAll('.dealer-modal').forEach(modal=>{
     modal.addEventListener('click', e=>{
       if(e.target===modal || e.target.closest('[data-close-modal]')) closeModals();

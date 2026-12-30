@@ -756,12 +756,10 @@ a.browser{display:block;color:inherit;text-decoration:none}
 .dealer-block{padding:28px 0 72px}
 .dealer-block h2{font-stretch:118%;font-weight:800;font-size:clamp(32px,4vw,52px);letter-spacing:-.02em;margin:0 0 28px;text-align:center}
 .dealer-caption{margin:14px 0 0;text-align:center;color:var(--soft);font-size:15px}
-.dealer-caption a{color:var(--paper);text-underline-offset:3px}
-.dealer-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.dealer-tiles button{appearance:none;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:36px 24px;text-align:center;color:inherit;font:inherit;cursor:pointer;transition:transform .25s ease,border-color .25s ease}
-.dealer-tiles button:hover{transform:translateY(-4px);border-color:#3a404b}
-.dealer-tiles h3{font-stretch:115%;font-size:28px;margin:0 0 8px}
-.dealer-tiles p{margin:0;color:var(--mute)}
+.dealer-get{padding-top:8px;padding-bottom:36px}
+.dealer-gets{margin:0;text-align:center;color:var(--paper);font-size:clamp(18px,2.2vw,24px);font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.dealer-close{display:grid;justify-items:center}
+.dealer-close .ctas{justify-content:center}
 .dealer-short .dealer-guarantee{text-align:center;justify-items:center}
 .dealer-short .dealer-guarantee h2{max-width:22ch;margin:0 auto;text-wrap:balance}
 .dealer-price-card{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:36px 32px;display:grid;gap:16px;justify-items:center;text-align:center}
@@ -771,12 +769,7 @@ a.browser{display:block;color:inherit;text-decoration:none}
 .dealer-price-mini b{font-weight:700}
 .dealer-price-mini span{color:var(--soft)}
 .dealer-lock-short{margin:0;color:var(--soft)}
-.dealer-book{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
-.dealer-book h2{text-align:left}
-.dealer-book p{color:var(--soft)}
-.dealer-fallback{margin:0;color:var(--mute);font-size:14px}
-.dealer-short form.lead{padding:24px}
-.dealer-faq{max-width:720px;margin:0 auto}
+.dealer-short form.lead{padding:0;border:0;background:transparent}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal.is-in{opacity:1;transform:none}
 .dealer-short .btn{transition:transform .2s ease,background .2s ease,border-color .2s ease}
@@ -785,9 +778,8 @@ a.browser{display:block;color:inherit;text-decoration:none}
 .demo-thumb:hover{transform:scale(1.01)}
 @media (max-width:760px){
   .dealer-hero-short{padding:48px 0 28px}
-  .dealer-tiles,.dealer-book{grid-template-columns:1fr}
   .dealer-price-mini div{flex-direction:column;align-items:flex-start}
-  .dealer-book h2{text-align:center}
+  .dealer-close .ctas .btn{flex:1 1 160px}
 }
 @media (prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;transition:none}
@@ -804,12 +796,8 @@ body.modal-open{overflow:hidden}
 .dealer-modal-card p{margin:0;color:var(--soft)}
 .dealer-modal-card .dealer-x{position:absolute;top:12px;right:12px}
 .dealer-modal-card .btn{justify-self:start;margin-top:6px}
-.dealer-modal-wide{width:min(860px,100%);max-height:min(88vh,900px);overflow:auto}
-.dealer-modal-form{width:min(460px,100%)}
+.dealer-modal-form{width:min(460px,100%);max-height:min(88vh,900px);overflow:auto}
 .dealer-modal-form form.lead{padding:0;border:0;background:transparent}
-.dealer-modal-form .dealer-fallback{display:none}
-.dealer-feature-shots{display:grid;gap:12px}
-.dealer-feature-shots img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}
 @media (max-width:760px){
   .dealer-page .nav .btn.tel{display:none}
   .dealer-page .brand b{font-size:14px}
