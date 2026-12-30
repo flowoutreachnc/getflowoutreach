@@ -3,6 +3,11 @@
 // Keep it between 0 and 5. Banner, pop-up, homepage, and the offer page all read this.
 const FLOW_DEALER_SPOTS_OPEN = 5;
 const FLOW_DEALER_SPOTS_TOTAL = 5;
+
+// DEALER PAYMENT LINK. Leave empty until the Stripe link exists.
+// Empty: Reserve your spot opens the waitlist form on this page.
+// Later: paste the Stripe link here, for example https://buy.stripe.com/...
+const FLOW_DEALER_PAYMENT_LINK = '';
 const FLOW_DEALER_DEADLINE = '5 independent dealerships in North Carolina. Founding pricing ends January 31, 2027, or when all 5 spots fill.';
 
 // DEALER DEMO WALKTHROUGH VIDEO. Paste one link, then save.
@@ -13,7 +18,7 @@ const FLOW_DEALER_DEADLINE = '5 independent dealerships in North Carolina. Found
 const FLOW_DEALER_DEMO_VIDEO = '';
 
 // DEALER FOUNDERS VIDEO. Paste one link, then save. Same formats as above.
-// Leave empty to hide the video slot in Honest proof.
+// Leave empty to hide the second video slot.
 const FLOW_DEALER_FOUNDERS_VIDEO = '';
 
 // Flow ring logo (same as Instagram and TikTok): white rays in a ring on a black circle
@@ -314,7 +319,7 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
 // Founding Dealer Launch: spots text, slim banner, and a one-time pop-up.
 (function(){
   const open=Math.max(0,Math.min(FLOW_DEALER_SPOTS_TOTAL, Number(FLOW_DEALER_SPOTS_OPEN)||0));
-  const spotsText=open+' of '+FLOW_DEALER_SPOTS_TOTAL+' founding spots open';
+  const spotsText=open+' of '+FLOW_DEALER_SPOTS_TOTAL+' left';
   const path=location.pathname.replace(/\/+$/,'') || '/';
   const onOffer=/(?:^|\/)dealers(?:\/thanks)?(?:\.html|\/index\.html)?$/.test(path);
   const nested=/\/(?:dealers|call)(?:\/|$)/.test(location.pathname);
@@ -323,13 +328,13 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     const sticky=document.createElement('div');
     sticky.className='dealer-sticky';
     sticky.setAttribute('role','region');
-    sticky.setAttribute('aria-label','Claim a founding spot');
-    sticky.innerHTML='<div class="wrap"><p>Founding Dealer Launch: <span data-dealer-spots-short></span>, ends Jan 31</p><div class="dealer-sticky-actions"><a class="btn sm" href="#waitlist">Claim a spot</a><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a></div></div>';
+    sticky.setAttribute('aria-label','Reserve your spot');
+    sticky.innerHTML='<div class="wrap"><p><span data-dealer-spots-short></span> left</p><div class="dealer-sticky-actions"><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a><a class="btn sm" data-reserve href="#waitlist">Reserve your spot</a></div></div>';
     sticky.querySelectorAll('[data-book]').forEach(a=>{
       if(FLOW_CALENDAR){a.href=FLOW_CALENDAR;a.target='_blank';a.rel='noopener';}
     });
     document.body.appendChild(sticky);
-    const hero=document.querySelector('.dealer-hero');
+    const hero=document.querySelector('.dealer-hero-short, .dealer-hero');
     const syncSticky=()=>{
       const past=hero?hero.getBoundingClientRect().bottom<80:window.scrollY>420;
       const on=matchMedia('(max-width:760px)').matches || past;
@@ -341,7 +346,27 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     window.addEventListener('resize', syncSticky);
   }
   document.querySelectorAll('[data-dealer-spots]').forEach(el=>{ el.textContent=spotsText; });
-  document.querySelectorAll('[data-dealer-spots-short]').forEach(el=>{ el.textContent=open+' of '+FLOW_DEALER_SPOTS_TOTAL+' spots open'; });
+  document.querySelectorAll('[data-dealer-spots-short]').forEach(el=>{ el.textContent=open+' of '+FLOW_DEALER_SPOTS_TOTAL; });
+  const pay=String(FLOW_DEALER_PAYMENT_LINK||'').trim();
+  document.querySelectorAll('[data-reserve]').forEach(a=>{
+    if(/^https:\/\/buy\.stripe\.com\//.test(pay)){ a.href=pay; a.target='_blank'; a.rel='noopener'; }
+    else { a.href=a.getAttribute('href')||'#waitlist'; a.removeAttribute('target'); }
+  });
+  const spotEl=document.querySelector('[data-spots-animate]');
+  if(spotEl && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    let n=0;
+    const tick=()=>{ n+=1; spotEl.textContent=Math.min(n, open)+' of '+FLOW_DEALER_SPOTS_TOTAL+' left'; if(n<open) requestAnimationFrame(tick); };
+    spotEl.textContent='0 of '+FLOW_DEALER_SPOTS_TOTAL+' left';
+    requestAnimationFrame(tick);
+  }
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(entries=>{
+      entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('is-in'); io.unobserve(en.target); } });
+    },{threshold:0.16});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el=>el.classList.add('is-in'));
+  }
   document.querySelectorAll('[data-dealer-deadline]').forEach(el=>{ el.textContent=FLOW_DEALER_DEADLINE; });
   const store={
     get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
@@ -354,7 +379,7 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     bar.setAttribute('role','region');
     bar.setAttribute('aria-label','Founding Dealer Launch');
     const bannerHref=/\/dealers\/thanks/.test(location.pathname)?'../#waitlist':(onOffer?'#waitlist':offerHref);
-    const bannerCta=onOffer?'Claim a founding spot':'See the offer →';
+    const bannerCta=onOffer?'Reserve your spot':'See the offer →';
     bar.innerHTML='<div class="wrap dealer-banner-inner"><p><span class="dealer-badge">Founding Dealer Launch</span> <span class="deadline"></span></p><div class="dealer-banner-actions"><a class="btn sm" href="'+bannerHref+'">'+bannerCta+'</a><button type="button" class="dealer-x" aria-label="Dismiss announcement">×</button></div></div>';
     bar.querySelector('.deadline').textContent=FLOW_DEALER_DEADLINE;
     const skip=document.querySelector('.skip');
@@ -368,7 +393,7 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
   pop.hidden=true;
   pop.setAttribute('role','dialog');
   pop.setAttribute('aria-labelledby','dealer-pop-title');
-  pop.innerHTML='<button type="button" class="dealer-x" aria-label="Close">×</button><span class="dealer-badge">Founding Dealer Launch</span><b id="dealer-pop-title"></b><p></p><p class="dealer-pop-guarantee">Get 10 real buyer leads in your first 60 days, or we keep working free until you do.</p><div class="dealer-pop-actions"><a class="btn sm" href="'+offerHref+'#waitlist">Claim a founding spot</a><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a></div>';
+  pop.innerHTML='<button type="button" class="dealer-x" aria-label="Close">×</button><span class="dealer-badge">Founding Dealer Launch</span><b id="dealer-pop-title"></b><p></p><div class="dealer-pop-actions"><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a><a class="btn sm" href="'+offerHref+'#waitlist">Reserve your spot</a></div>';
   pop.querySelector('b').textContent=spotsText;
   pop.querySelector('p').textContent=FLOW_DEALER_DEADLINE;
   pop.querySelectorAll('[data-book]').forEach(a=>{
