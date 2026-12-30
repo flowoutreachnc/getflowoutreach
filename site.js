@@ -5,7 +5,7 @@ const FLOW_DEALER_SPOTS_OPEN = 5;
 const FLOW_DEALER_SPOTS_TOTAL = 5;
 
 // DEALER PAYMENT LINK. Leave empty until the Stripe link exists.
-// Empty: Reserve your spot opens the waitlist form on this page.
+// Empty: Reserve your spot opens the waitlist form.
 // Later: paste the Stripe link here, for example https://buy.stripe.com/...
 const FLOW_DEALER_PAYMENT_LINK = '';
 const FLOW_DEALER_DEADLINE = '5 independent dealerships in North Carolina. Founding pricing ends January 31, 2027, or when all 5 spots fill.';
@@ -180,14 +180,16 @@ document.querySelectorAll('[data-book]').forEach(a=>{
 
 // Fill waitlist tracking fields from the current URL. Empty UTMs stay blank.
 (function(){
-  const form=document.getElementById('dealer-waitlist');
-  if(!form) return;
+  const forms=document.querySelectorAll('form[data-waitlist="1"]');
+  if(!forms.length) return;
   const q=new URLSearchParams(location.search);
-  const set=(name,val)=>{ if(form.elements[name]) form.elements[name].value=val||''; };
-  set('page_url', location.href);
-  set('utm_source', q.get('utm_source'));
-  set('utm_medium', q.get('utm_medium'));
-  set('utm_campaign', q.get('utm_campaign'));
+  forms.forEach(form=>{
+    const set=(name,val)=>{ if(form.elements[name]) form.elements[name].value=val||''; };
+    set('page_url', location.href);
+    set('utm_source', q.get('utm_source'));
+    set('utm_medium', q.get('utm_medium'));
+    set('utm_campaign', q.get('utm_campaign'));
+  });
 })();
 
 // Dealer videos stay hidden until FLOW_DEALER_DEMO_VIDEO or FLOW_DEALER_FOUNDERS_VIDEO is set.
@@ -329,17 +331,16 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     sticky.className='dealer-sticky';
     sticky.setAttribute('role','region');
     sticky.setAttribute('aria-label','Reserve your spot');
-    sticky.innerHTML='<div class="wrap"><p><span data-dealer-spots-short></span> left</p><div class="dealer-sticky-actions"><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a><a class="btn sm" data-reserve href="#waitlist">Reserve your spot</a></div></div>';
+    sticky.innerHTML='<div class="wrap"><p class="dealer-sticky-spots"><span data-dealer-spots-short></span> left</p><div class="dealer-sticky-actions"><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a><a class="btn sm" data-reserve href="#waitlist">Reserve your spot</a></div></div>';
     sticky.querySelectorAll('[data-book]').forEach(a=>{
       if(FLOW_CALENDAR){a.href=FLOW_CALENDAR;a.target='_blank';a.rel='noopener';}
     });
     document.body.appendChild(sticky);
     const hero=document.querySelector('.dealer-hero-short, .dealer-hero');
     const syncSticky=()=>{
-      const past=hero?hero.getBoundingClientRect().bottom<80:window.scrollY>420;
-      const on=matchMedia('(max-width:760px)').matches || past;
-      sticky.classList.toggle('is-on', on);
-      document.body.classList.toggle('sticky-on', on);
+      const past=hero?hero.getBoundingClientRect().bottom<72:window.scrollY>420;
+      sticky.classList.toggle('is-on', past);
+      document.body.classList.toggle('sticky-on', past);
     };
     syncSticky();
     window.addEventListener('scroll', syncSticky, {passive:true});
@@ -348,9 +349,10 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
   document.querySelectorAll('[data-dealer-spots]').forEach(el=>{ el.textContent=spotsText; });
   document.querySelectorAll('[data-dealer-spots-short]').forEach(el=>{ el.textContent=open+' of '+FLOW_DEALER_SPOTS_TOTAL; });
   const pay=String(FLOW_DEALER_PAYMENT_LINK||'').trim();
+  const stripe=/^https:\/\/buy\.stripe\.com\//.test(pay);
   document.querySelectorAll('[data-reserve]').forEach(a=>{
-    if(/^https:\/\/buy\.stripe\.com\//.test(pay)){ a.href=pay; a.target='_blank'; a.rel='noopener'; }
-    else { a.href=a.getAttribute('href')||'#waitlist'; a.removeAttribute('target'); }
+    if(stripe){ a.href=pay; a.target='_blank'; a.rel='noopener'; }
+    else { a.href='#waitlist'; a.removeAttribute('target'); }
   });
   const spotEl=document.querySelector('[data-spots-animate]');
   if(spotEl && !matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -380,12 +382,142 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     bar.setAttribute('aria-label','Founding Dealer Launch');
     const bannerHref=/\/dealers\/thanks/.test(location.pathname)?'../#waitlist':(onOffer?'#waitlist':offerHref);
     const bannerCta=onOffer?'Reserve your spot':'See the offer →';
-    bar.innerHTML='<div class="wrap dealer-banner-inner"><p><span class="dealer-badge">Founding Dealer Launch</span> <span class="deadline"></span></p><div class="dealer-banner-actions"><a class="btn sm" href="'+bannerHref+'">'+bannerCta+'</a><button type="button" class="dealer-x" aria-label="Dismiss announcement">×</button></div></div>';
+    bar.innerHTML='<div class="wrap dealer-banner-inner"><p><span class="dealer-badge">Founding Dealer Launch</span> <span class="deadline"></span></p><div class="dealer-banner-actions"><a class="btn sm"'+(onOffer?' data-reserve':'')+' href="'+bannerHref+'">'+bannerCta+'</a><button type="button" class="dealer-x" aria-label="Dismiss announcement">×</button></div></div>';
     bar.querySelector('.deadline').textContent=FLOW_DEALER_DEADLINE;
     const skip=document.querySelector('.skip');
     if(skip) skip.after(bar); else document.body.insertBefore(bar, document.body.firstChild);
-    bar.querySelector('.dealer-x').onclick=()=>{ bar.remove(); store.set('flowDealerBanner','1'); };
+    const syncBanner=()=>{
+      const h=bar.isConnected?bar.offsetHeight:0;
+      document.documentElement.style.setProperty('--banner-h', h+'px');
+    };
+    syncBanner();
+    window.addEventListener('resize', syncBanner);
+    bar.querySelector('.dealer-x').onclick=()=>{ bar.remove(); store.set('flowDealerBanner','1'); syncBanner(); };
+    if(onOffer && !stripe && document.getElementById('dealer-waitlist')){
+      bar.querySelector('[data-reserve]').addEventListener('click', e=>{
+        e.preventDefault();
+        document.dispatchEvent(new CustomEvent('flow-open-waitlist'));
+      });
+    } else if(onOffer && stripe){
+      const a=bar.querySelector('[data-reserve]');
+      a.href=pay; a.target='_blank'; a.rel='noopener';
+    }
+  } else {
+    document.documentElement.style.setProperty('--banner-h', '0px');
   }
+
+  const dealerPage=document.body.classList.contains('dealer-page');
+  const lockScroll=on=>{
+    document.body.classList.toggle('modal-open', on);
+  };
+  const closeModals=()=>{
+    document.querySelectorAll('.dealer-modal').forEach(m=>{ m.hidden=true; });
+    const form=document.getElementById('dealer-waitlist');
+    const home=document.getElementById('waitlist');
+    if(form && home && form.parentElement!==home) home.appendChild(form);
+    lockScroll(false);
+  };
+  const openModal=modal=>{
+    if(!modal) return;
+    closeModals();
+    modal.hidden=false;
+    lockScroll(true);
+    const focusable=modal.querySelector('button, a, input');
+    if(focusable) focusable.focus();
+  };
+  if(dealerPage){
+    let demo=document.getElementById('dealer-demo-modal');
+    if(!demo){
+      demo=document.createElement('div');
+      demo.className='dealer-modal';
+      demo.id='dealer-demo-modal';
+      demo.hidden=true;
+      demo.innerHTML='<div class="dealer-modal-card" role="dialog" aria-modal="true" aria-labelledby="dealer-demo-title"><button type="button" class="dealer-x" data-close-modal aria-label="Close">×</button><p class="eyebrow">Live demo</p><h2 id="dealer-demo-title">See it by phone or in person.</h2><p>We walk you through the live demo by phone, or in person at your lot in the Raleigh, Wake Forest, or Cary area. Weekday mornings, around 11 AM ET.</p><a class="btn" data-demo-go href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Pick a time</a></div>';
+      document.body.appendChild(demo);
+    }
+    const go=demo.querySelector('[data-demo-go]');
+    if(go && FLOW_CALENDAR){ go.href=FLOW_CALENDAR; go.target='_blank'; go.rel='noopener'; }
+    document.addEventListener('click', e=>{
+      const book=e.target.closest('[data-book]');
+      if(!book || book.hasAttribute('data-demo-go')) return;
+      e.preventDefault();
+      if(document.body.classList.contains('menu-open')){
+        document.body.classList.remove('menu-open');
+        const burger=document.getElementById('burger');
+        if(burger){ burger.setAttribute('aria-expanded','false'); burger.setAttribute('aria-label','Open menu'); }
+      }
+      openModal(demo);
+    });
+  }
+  const waitModal=document.getElementById('dealer-waitlist-modal');
+  const openWaitlist=()=>{
+    if(stripe){ window.open(pay,'_blank','noopener'); return; }
+    const form=document.getElementById('dealer-waitlist');
+    const slot=document.getElementById('dealer-waitlist-slot');
+    if(!waitModal || !form || !slot){
+      const target=document.getElementById('waitlist')||document.getElementById('dealer-waitlist');
+      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+      return;
+    }
+    openModal(waitModal);
+    slot.appendChild(form);
+    const first=form.querySelector('input[name="name"]');
+    if(first) first.focus();
+  };
+  document.addEventListener('flow-open-waitlist', openWaitlist);
+  document.querySelectorAll('[data-reserve]').forEach(a=>{
+    a.addEventListener('click', e=>{
+      if(stripe || !document.getElementById('dealer-waitlist')) return;
+      e.preventDefault();
+      openWaitlist();
+    });
+  });
+  if(location.hash==='#waitlist' && !stripe && document.getElementById('dealer-waitlist')) openWaitlist();
+  const features={
+    website:{
+      title:'Website',
+      copy:'A dealer website under your brand, with your cars and a clear way to inquire. Customizable to your lot.',
+      shots:[['../img/dealer-preview-website.jpg','Pinecrest Auto demo website']]
+    },
+    crm:{
+      title:'CRM',
+      copy:'Lotline inbox and pipeline for every buyer message and follow-up. Shown here on the fictional Pinecrest Auto demo. Customizable to how your lot sells.',
+      shots:[['../img/dealer-preview-inbox.jpg','Lotline inbox on the Pinecrest Auto demo'],['../img/dealer-preview-pipeline.jpg','Lotline pipeline on the Pinecrest Auto demo']]
+    },
+    listings:{
+      title:'Listings',
+      copy:'Inventory listings with photos, price, and details shoppers can browse. Customizable to your cars.',
+      shots:[['../img/dealer-preview-listings.jpg','Pinecrest Auto demo inventory listings']]
+    }
+  };
+  const featureModal=document.getElementById('dealer-feature-modal');
+  document.querySelectorAll('[data-feature]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const item=features[btn.getAttribute('data-feature')];
+      if(!item || !featureModal) return;
+      featureModal.querySelector('#dealer-feature-title').textContent=item.title;
+      featureModal.querySelector('#dealer-feature-copy').textContent=item.copy;
+      const shots=featureModal.querySelector('#dealer-feature-shots');
+      shots.innerHTML=item.shots.map(([src,alt])=>'<img src="'+src+'" alt="'+alt+'">').join('');
+      openModal(featureModal);
+    });
+  });
+  document.querySelectorAll('.dealer-modal').forEach(modal=>{
+    modal.addEventListener('click', e=>{
+      if(e.target===modal || e.target.closest('[data-close-modal]')) closeModals();
+    });
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape') closeModals();
+    if(e.key!=='Tab') return;
+    const open=[...document.querySelectorAll('.dealer-modal')].find(m=>!m.hidden);
+    if(!open) return;
+    const nodes=[...open.querySelectorAll('a,button,input,select,textarea')].filter(el=>!el.hidden && el.offsetParent!==null);
+    if(!nodes.length) return;
+    const first=nodes[0], last=nodes[nodes.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  });
 
   if(onOffer || store.get('flowDealerPopup')==='1') return;
   const pop=document.createElement('div');
