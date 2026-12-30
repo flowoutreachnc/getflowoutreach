@@ -510,3 +510,52 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
   window.addEventListener('scroll', onScroll, {passive:true});
   pop.querySelector('.dealer-x').onclick=()=>{ pop.hidden=true; shown=true; store.set('flowDealerPopup','1'); clearTimeout(timer); };
 })();
+
+// Dealer preview: muted inline playback while visible.
+(function(){
+  const wrap=document.getElementById('dealer-preview');
+  if(!wrap) return;
+  const video=document.getElementById('dealer-preview-video');
+  const toggle=wrap.querySelector('.dealer-preview-toggle');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let userPaused=reduced.matches;
+  let visible=false;
+  video.removeAttribute('controls');
+  video.muted=true;
+  video.defaultMuted=true;
+  video.playsInline=true;
+
+  function sync(){
+    const playing=!video.paused;
+    wrap.classList.toggle('is-playing',playing);
+    toggle.setAttribute('aria-label',playing?'Pause preview video':'Play preview video');
+  }
+  function play(){
+    video.muted=true;
+    const promise=video.play();
+    if(promise && promise.catch) promise.catch(sync);
+  }
+  video.addEventListener('play',sync);
+  video.addEventListener('pause',sync);
+  video.addEventListener('ended',sync);
+  toggle.addEventListener('click',()=>{
+    if(video.paused){userPaused=false;play();}
+    else{userPaused=true;video.pause();}
+  });
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(entries=>{
+      visible=entries[0].isIntersecting;
+      if(visible && !userPaused && !document.hidden) play();
+      else if(!visible) video.pause();
+    },{threshold:.25});
+    io.observe(wrap);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden) video.pause();
+    else if(visible && !userPaused) play();
+  });
+  reduced.addEventListener('change',e=>{
+    if(e.matches){userPaused=true;video.pause();}
+  });
+  sync();
+})();

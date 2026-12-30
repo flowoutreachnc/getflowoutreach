@@ -809,3 +809,25 @@ body.modal-open{overflow:hidden}
   .dealer-hero .ctas .btn{flex:1 1 160px}
   body.dealer-page.sticky-on{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 }
+
+/* Dealer page 10-second preview */
+.dealer-block .dealer-preview-heading{font-size:clamp(28px,4vw,44px);line-height:1.1;max-width:20ch;margin:0 auto 24px;text-wrap:balance}
+.dealer-preview{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#050609}
+.dealer-preview video{display:block;width:100%;height:100%;object-fit:cover}
+.dealer-preview-toggle{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;background:transparent;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dealer-preview-toggle:focus-visible{outline:3px solid #fff;outline-offset:-5px;border-radius:18px}
+.dealer-preview-play{position:absolute;left:50%;top:70%;width:72px;height:72px;transform:translate(-50%,-50%);display:grid;place-items:center;border:1px solid rgba(255,255,255,.8);border-radius:50%;background:rgba(5,6,9,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.3);transition:opacity .2s ease}
+.dealer-preview-play svg{width:34px;height:34px}
+.dealer-preview-pause{position:absolute;right:10px;bottom:10px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:rgba(5,6,9,.65);opacity:0;transition:opacity .2s ease}
+.dealer-preview-pause svg{width:16px;height:16px}
+.dealer-preview.is-playing .dealer-preview-play{opacity:0;visibility:hidden}
+.dealer-preview.is-playing:hover .dealer-preview-pause,.dealer-preview.is-playing .dealer-preview-toggle:focus-visible .dealer-preview-pause{opacity:1}
+.dealer-caption a{color:var(--paper);text-decoration:underline;text-underline-offset:3px}
+.dealer-preview-link{margin-top:6px;font-size:13px}
+.dealer-preview-link a{color:var(--soft);text-decoration:none}
+@media(max-width:760px){
+ .dealer-preview{border-radius:14px}
+ .dealer-preview-play{width:44px;height:44px}
+ .dealer-preview-play svg{width:24px;height:24px}
+}
+@media(prefers-reduced-motion:reduce){.dealer-preview-play,.dealer-preview-pause{transition:none}}

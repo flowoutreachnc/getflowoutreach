@@ -64,10 +64,21 @@
 </div></section>
 
 <section class="dealer-block" id="demo"><div class="wrap">
-  <a class="demo-thumb reveal" href="https://motors-demo-kappa.vercel.app/" target="_blank" rel="noopener">
-    <img src="../img/flow-outreach-demo-thumbnail.png" alt="Flow Outreach Lotline demo, with recent inventory and today's follow-ups. Click to open the live demo." width="1280" height="1078">
-  </a>
-  <p class="dealer-caption reveal">Click through the demo, or book a live demo.</p>
+  <h2 class="dealer-preview-heading reveal" id="dealer-preview-heading">The One System Every NC Dealer Will Want in 2027</h2>
+  <div class="dealer-preview reveal" id="dealer-preview">
+    <video controls id="dealer-preview-video" width="1280" height="720" poster="../img/flow-outreach-dealer-preview-poster.jpg" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture aria-labelledby="dealer-preview-heading">
+      <source src="../assets/flow-outreach-dealer-preview-10s.mp4" type="video/mp4">
+      <source src="../assets/flow-outreach-dealer-preview-10s.webm" type="video/webm">
+      <img src="../img/flow-outreach-dealer-preview-poster.jpg" alt="The One System Every NC Dealer Will Want in 2027" width="1280" height="720">
+    </video>
+    <button class="dealer-preview-toggle" type="button" aria-label="Play preview video" aria-controls="dealer-preview-video">
+      <span class="dealer-preview-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5.8v12.4L19 12z" fill="currentColor"/></svg></span>
+      <span class="dealer-preview-pause" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h3v12H8zm5 0h3v12h-3z" fill="currentColor"/></svg></span>
+    </button>
+    <noscript><style>.dealer-preview-toggle{display:none}</style></noscript>
+  </div>
+  <p class="dealer-caption reveal">See how it fits your lot. <a data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a> by phone or in person.</p>
+  <p class="dealer-caption dealer-preview-link reveal"><a href="https://motors-demo-kappa.vercel.app/" target="_blank" rel="noopener">Or explore the interactive demo</a></p>
   <div class="dealer-video" data-dealer-video="demo" hidden></div>
   <div class="dealer-video" data-dealer-video="founders" hidden></div>
 </div></section>
