@@ -324,7 +324,10 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     sticky.className='dealer-sticky';
     sticky.setAttribute('role','region');
     sticky.setAttribute('aria-label','Claim a founding spot');
-    sticky.innerHTML='<div class="wrap"><p>Founding Dealer Launch: <span data-dealer-spots-short></span>, ends Jan 31</p><a class="btn sm" href="#waitlist">Claim a spot</a></div>';
+    sticky.innerHTML='<div class="wrap"><p>Founding Dealer Launch: <span data-dealer-spots-short></span>, ends Jan 31</p><div class="dealer-sticky-actions"><a class="btn sm" href="#waitlist">Claim a spot</a><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a></div></div>';
+    sticky.querySelectorAll('[data-book]').forEach(a=>{
+      if(FLOW_CALENDAR){a.href=FLOW_CALENDAR;a.target='_blank';a.rel='noopener';}
+    });
     document.body.appendChild(sticky);
     const hero=document.querySelector('.dealer-hero');
     const syncSticky=()=>{
@@ -365,9 +368,12 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
   pop.hidden=true;
   pop.setAttribute('role','dialog');
   pop.setAttribute('aria-labelledby','dealer-pop-title');
-  pop.innerHTML='<button type="button" class="dealer-x" aria-label="Close">×</button><span class="dealer-badge">Founding Dealer Launch</span><b id="dealer-pop-title"></b><p></p><a class="btn sm" href="'+offerHref+'">See the offer →</a>';
+  pop.innerHTML='<button type="button" class="dealer-x" aria-label="Close">×</button><span class="dealer-badge">Founding Dealer Launch</span><b id="dealer-pop-title"></b><p></p><p class="dealer-pop-guarantee">Get 10 real buyer leads in your first 60 days, or we keep working free until you do.</p><div class="dealer-pop-actions"><a class="btn sm" href="'+offerHref+'#waitlist">Claim a founding spot</a><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a></div>';
   pop.querySelector('b').textContent=spotsText;
   pop.querySelector('p').textContent=FLOW_DEALER_DEADLINE;
+  pop.querySelectorAll('[data-book]').forEach(a=>{
+    if(FLOW_CALENDAR){a.href=FLOW_CALENDAR;a.target='_blank';a.rel='noopener';}
+  });
   document.body.appendChild(pop);
   let shown=false;
   const show=()=>{
