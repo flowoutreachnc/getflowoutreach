@@ -6,8 +6,8 @@ const FLOW_DEALER_SPOTS_TOTAL = 5;
 
 // DEALER PAYMENT LINK. Leave empty until the Stripe link exists.
 // Empty: Reserve your spot opens the waitlist form.
-// Later: paste the Stripe link here, for example https://buy.stripe.com/...
-const FLOW_DEALER_PAYMENT_LINK = '';
+// Set: Reserve your spot opens this Stripe checkout.
+const FLOW_DEALER_PAYMENT_LINK = 'https://buy.stripe.com/3cI8wQaXXcKl1yt2KL4ko01';
 const FLOW_DEALER_DEADLINE = '5 independent dealerships in North Carolina. Founding pricing ends January 31, 2027, or when all 5 spots fill.';
 
 // DEALER DEMO WALKTHROUGH VIDEO. Paste one link, then save.
