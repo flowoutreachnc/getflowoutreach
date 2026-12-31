@@ -4,10 +4,12 @@
 const FLOW_DEALER_SPOTS_OPEN = 5;
 const FLOW_DEALER_SPOTS_TOTAL = 5;
 
-// DEALER PAYMENT LINK. Leave empty until the Stripe link exists.
-// Empty: Reserve your spot opens the waitlist form.
-// Set: Reserve your spot opens this Stripe checkout.
+// DEALER PAYMENT LINK. Used by "Pay deposit & lock it in" after the qualifier.
 const FLOW_DEALER_PAYMENT_LINK = 'https://buy.stripe.com/3cI8wQaXXcKl1yt2KL4ko01';
+
+// DEALER ASSISTANT BACKEND. Leave empty to use the built-in FAQ on /dealers.
+// Later: paste an endpoint that accepts {question} and returns {answer}.
+const FLOW_DEALER_ASSISTANT_ENDPOINT = '';
 const FLOW_DEALER_DEADLINE = '5 independent dealerships in North Carolina. Founding pricing ends January 31, 2027, or when all 5 spots fill.';
 
 // DEALER DEMO WALKTHROUGH VIDEO. Paste one link, then save.
@@ -90,6 +92,8 @@ document.querySelectorAll('form.lead').forEach(f=>{
       if(btn){btn.disabled=false;btn.textContent=btn.dataset.label||btn.textContent;}
     };
     if(!live || f.hasAttribute('data-preview')){
+      if(f.dataset.lockin==='1'){ document.dispatchEvent(new CustomEvent('flow-lockin-sent')); return; }
+      if(f.dataset.dealerAsk==='1'){ document.dispatchEvent(new CustomEvent('flow-dealer-ask-sent')); return; }
       if(f.dataset.waitlist==='1'){location.href=(f.elements['_next']&&f.elements['_next'].value)||'thanks/';return;}
       if(f.hasAttribute('data-confirm')){showConfirm();return;}
       const ok=f.querySelector('.form-ok'); if(ok) ok.hidden=false; return;
@@ -103,8 +107,10 @@ document.querySelectorAll('form.lead').forEach(f=>{
       marker='FLOWLEAD:'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+':END';
     }catch(err){}
     const waitlist=f.dataset.waitlist==='1';
-    const base=waitlist?'New Founding Dealer Waitlist':(/call/i.test(d.goal)?'New Book a call request':(f.dataset.subject||'New request'));
-    const subject=waitlist?('New Founding Dealer Waitlist: '+(d.business||d.name||'dealership')):(base+': '+(d.business?d.name+' ('+d.business+')':(d.name||'website')));
+    const lockin=f.dataset.lockin==='1';
+    const dealerAsk=f.dataset.dealerAsk==='1';
+    const base=lockin?'New Founding Dealer Lock-in':(dealerAsk?'New Dealer Question':(waitlist?'New Founding Dealer Waitlist':(/call/i.test(d.goal)?'New Book a call request':(f.dataset.subject||'New request'))));
+    const subject=(lockin||dealerAsk||waitlist)?(base+': '+(d.business||d.name||d.email||d.phone||'dealership')):(base+': '+(d.business?d.name+' ('+d.business+')':(d.name||'website')));
     const fd=new FormData(f);
     fd.set('_subject',subject); fd.set('flow_lead',marker); fd.delete('_next');
     fd.delete('_autoresponse'); fd.delete('_cc');
@@ -135,7 +141,7 @@ document.querySelectorAll('form.lead').forEach(f=>{
     const ctl=('AbortController' in window)?new AbortController():null;
     const timer=setTimeout(()=>{if(ctl) ctl.abort();},12000);
     fetch('https://formsubmit.co/ajax/'+FLOW_EMAIL,{method:'POST',body:fd,headers:{'Accept':'application/json'},signal:ctl?ctl.signal:undefined})
-      .then(r=>r.json().catch(()=>({})).then(j=>{clearTimeout(timer); if(r.ok && String(j.success)==='true'){ if(f.hasAttribute('data-confirm') && !waitlist) showConfirm(); else location.href=next; } else fallback();}))
+      .then(r=>r.json().catch(()=>({})).then(j=>{clearTimeout(timer); if(r.ok && String(j.success)==='true'){ if(lockin){ if(btn){btn.disabled=false;btn.textContent=btn.dataset.label||'Continue';} document.dispatchEvent(new CustomEvent('flow-lockin-sent')); } else if(dealerAsk){ if(btn){btn.disabled=false;btn.textContent=btn.dataset.label||'Send';} document.dispatchEvent(new CustomEvent('flow-dealer-ask-sent')); } else if(f.hasAttribute('data-confirm') && !waitlist) showConfirm(); else location.href=next; } else fallback();}))
       .catch(()=>{clearTimeout(timer);fallback();});
   });
 });
@@ -330,8 +336,8 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     const sticky=document.createElement('div');
     sticky.className='dealer-sticky';
     sticky.setAttribute('role','region');
-    sticky.setAttribute('aria-label','Reserve your spot');
-    sticky.innerHTML='<div class="wrap"><p class="dealer-sticky-spots"><span data-dealer-spots-short></span> left</p><div class="dealer-sticky-actions"><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a><a class="btn sm" data-reserve href="#waitlist">Reserve your spot</a></div></div>';
+    sticky.setAttribute('aria-label','Lock in your spot');
+    sticky.innerHTML='<div class="wrap"><div class="dealer-sticky-actions"><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a><a class="btn sm" data-reserve href="#lock">Lock in your spot</a></div></div>';
     sticky.querySelectorAll('[data-book]').forEach(a=>{
       if(FLOW_CALENDAR){a.href=FLOW_CALENDAR;a.target='_blank';a.rel='noopener';}
     });
@@ -351,9 +357,10 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
   const pay=String(FLOW_DEALER_PAYMENT_LINK||'').trim();
   const stripe=/^https:\/\/buy\.stripe\.com\//.test(pay);
   document.querySelectorAll('[data-reserve]').forEach(a=>{
-    if(stripe){ a.href=pay; a.target='_blank'; a.rel='noopener'; }
-    else { a.href='#waitlist'; a.removeAttribute('target'); }
+    a.href='#lock'; a.removeAttribute('target');
   });
+  const payBtn=document.getElementById('dealer-pay-deposit');
+  if(payBtn && stripe){ payBtn.href=pay; payBtn.target='_blank'; payBtn.rel='noopener'; }
   const spotEl=document.querySelector('[data-spots-animate]');
   if(spotEl && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     let n=0;
@@ -380,8 +387,8 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     bar.className='dealer-banner';
     bar.setAttribute('role','region');
     bar.setAttribute('aria-label','Founding Dealer Launch');
-    const bannerHref=/\/dealers\/thanks/.test(location.pathname)?'../#waitlist':(onOffer?'#waitlist':offerHref);
-    const bannerCta=onOffer?'Reserve your spot':'See the offer →';
+    const bannerHref=/\/dealers\/thanks/.test(location.pathname)?'../#lock':(onOffer?'#lock':offerHref);
+    const bannerCta=onOffer?'Lock in your spot':'See the offer →';
     bar.innerHTML='<div class="wrap dealer-banner-inner"><p><span class="dealer-badge">Founding Dealer Launch</span> <span class="deadline"></span></p><div class="dealer-banner-actions"><a class="btn sm"'+(onOffer?' data-reserve':'')+' href="'+bannerHref+'">'+bannerCta+'</a><button type="button" class="dealer-x" aria-label="Dismiss announcement">×</button></div></div>';
     bar.querySelector('.deadline').textContent=FLOW_DEALER_DEADLINE;
     const skip=document.querySelector('.skip');
@@ -393,14 +400,11 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     syncBanner();
     window.addEventListener('resize', syncBanner);
     bar.querySelector('.dealer-x').onclick=()=>{ bar.remove(); store.set('flowDealerBanner','1'); syncBanner(); };
-    if(onOffer && !stripe && document.getElementById('dealer-waitlist')){
+    if(onOffer && document.getElementById('dealer-waitlist')){
       bar.querySelector('[data-reserve]').addEventListener('click', e=>{
         e.preventDefault();
         document.dispatchEvent(new CustomEvent('flow-open-waitlist'));
       });
-    } else if(onOffer && stripe){
-      const a=bar.querySelector('[data-reserve]');
-      a.href=pay; a.target='_blank'; a.rel='noopener';
     }
   } else {
     document.documentElement.style.setProperty('--banner-h', '0px');
@@ -447,27 +451,37 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     });
   }
   const waitModal=document.getElementById('dealer-waitlist-modal');
+  const showLockConfirm=()=>{
+    const formStep=document.getElementById('dealer-lock-form-step');
+    const confirmStep=document.getElementById('dealer-lock-confirm');
+    if(formStep) formStep.hidden=true;
+    if(confirmStep) confirmStep.hidden=false;
+  };
   const openWaitlist=()=>{
-    if(stripe){ window.open(pay,'_blank','noopener'); return; }
     const form=document.getElementById('dealer-waitlist');
     if(!waitModal || !form){
-      const target=document.getElementById('waitlist')||document.getElementById('dealer-waitlist');
+      const target=document.getElementById('lock')||document.getElementById('dealer-waitlist');
       if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
       return;
     }
+    const formStep=document.getElementById('dealer-lock-form-step');
+    const confirmStep=document.getElementById('dealer-lock-confirm');
+    if(formStep) formStep.hidden=false;
+    if(confirmStep) confirmStep.hidden=true;
     openModal(waitModal);
-    const first=form.querySelector('input[name="name"]');
+    const first=form.querySelector('input[name="business"]');
     if(first) first.focus();
   };
   document.addEventListener('flow-open-waitlist', openWaitlist);
+  document.addEventListener('flow-lockin-sent', showLockConfirm);
   document.querySelectorAll('[data-reserve]').forEach(a=>{
     a.addEventListener('click', e=>{
-      if(stripe || !document.getElementById('dealer-waitlist')) return;
+      if(!document.getElementById('dealer-waitlist')) return;
       e.preventDefault();
       openWaitlist();
     });
   });
-  if(location.hash==='#waitlist' && !stripe && document.getElementById('dealer-waitlist')) openWaitlist();
+  if((location.hash==='#waitlist' || location.hash==='#lock') && document.getElementById('dealer-waitlist')) openWaitlist();
   document.querySelectorAll('.dealer-modal').forEach(modal=>{
     modal.addEventListener('click', e=>{
       if(e.target===modal || e.target.closest('[data-close-modal]')) closeModals();
@@ -558,4 +572,147 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     if(e.matches){userPaused=true;video.pause();}
   });
   sync();
+})();
+
+// Dealer questions helper: built-in FAQ now, with a swap-in point for a later backend.
+(function(){
+  if(!document.body.classList.contains('dealer-short')) return;
+  const faq=[
+    {id:'what', label:'What is it?', keys:['what is','what do i get','system','offer','lot-to-lead'], answer:'The Flow Outreach Lot-to-Lead System puts every unit on your lot in front of local buyers on Instagram and TikTok, and sends ready-to-buy customers straight to your desk.'},
+    {id:'leads', label:'How do leads come in?', keys:['lead','instagram','tiktok','buyer','come in','dm','comment'], answer:'We shoot walkaround videos of your front-line units and post them daily to buyers within about 30 miles. Every DM and comment is answered fast and booked as an appointment.'},
+    {id:'camera', label:'Do I need to be on camera?', keys:['camera','film','face','on camera','social'], answer:'No. You never get on camera or learn social media. We shoot the units on your lot.'},
+    {id:'speed', label:'How fast do I see results?', keys:['fast','result','soon','60','when'], answer:'The founding guarantee is 10 real buyer leads in 60 days, or we work free.'},
+    {id:'price', label:'Pricing', keys:['price','cost','month','5000','5,000','deposit'], answer:'Founding price is $5,000 upfront + $1,500/mo, locked for life. Standard is $5–6k + $2,000/mo. Deposit is $2,500, or as low as $1,000. The rest is due at kickoff. Founding pricing ends January 31, 2027.'},
+    {id:'guarantee', label:'Guarantee', keys:['guarantee','free','60 days'], answer:'10 real buyer leads in 60 days, or we work free.'},
+    {id:'contract', label:'Contract length', keys:['contract','commit','month to month','length'], answer:'3-month commitment. The founding monthly price stays locked for life.'},
+    {id:'area', label:'Which areas?', keys:['area','where','nc','carolina','raleigh','serve'], answer:'Founding spots are for independent dealers in North Carolina. Live demos are by phone, or in person in the Raleigh, Wake Forest, and Cary area.'}
+  ];
+  function localAnswer(question){
+    const q=String(question||'').toLowerCase();
+    let best=null, score=0;
+    faq.forEach(item=>{
+      const hit=item.keys.reduce((n,k)=>n+(q.includes(k)?1:0),0);
+      if(hit>score){ score=hit; best=item; }
+    });
+    return best?best.answer:'I can help with what this is, how leads come in, camera, timing, pricing, the guarantee, the contract, or the areas we serve.';
+  }
+  async function answerQuestion(question){
+    const endpoint=String(FLOW_DEALER_ASSISTANT_ENDPOINT||'').trim();
+    if(endpoint){
+      try{
+        const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:question})});
+        const data=await res.json();
+        if(data && data.answer) return String(data.answer);
+      }catch(err){}
+    }
+    return localAnswer(question);
+  }
+
+  const root=document.createElement('div');
+  root.id='dealer-chat';
+  root.innerHTML='<div class="dealer-chat-panel" role="dialog" aria-label="Questions" hidden><div class="dealer-chat-head"><b>Questions?</b><button type="button" class="dealer-x" aria-label="Close">×</button></div><div class="dealer-chat-body"></div></div><button type="button" class="dealer-chat-btn" aria-expanded="false">Questions?</button>';
+  document.body.appendChild(root);
+  const panel=root.querySelector('.dealer-chat-panel');
+  const body=root.querySelector('.dealer-chat-body');
+  const btn=root.querySelector('.dealer-chat-btn');
+  function say(text, me){
+    const p=document.createElement('p');
+    p.className=me?'dealer-chat-me':'dealer-chat-bot';
+    p.textContent=text;
+    body.appendChild(p);
+    body.scrollTop=body.scrollHeight;
+  }
+  function actions(){
+    const row=document.createElement('div');
+    row.className='dealer-chat-opts';
+    [['Book a live demo','book'],['Lock in your spot','lock'],['Text/call Guy 919-932-0644','call'],['Leave a question','ask']].forEach(([label,kind])=>{
+      const el=document.createElement(kind==='call'?'a':'button');
+      el.textContent=label;
+      if(kind==='call'){ el.href='tel:+19199320644'; }
+      else{
+        el.type='button';
+        el.onclick=()=>{
+          if(kind==='book'){ document.querySelector('[data-book]').click(); }
+          if(kind==='lock'){ document.dispatchEvent(new CustomEvent('flow-open-waitlist')); }
+          if(kind==='ask'){ showAsk(); }
+        };
+      }
+      row.appendChild(el);
+    });
+    body.appendChild(row);
+  }
+  function showStart(){
+    body.innerHTML='';
+    say('Ask about the Lot-to-Lead System, or pick a question.');
+    const row=document.createElement('div');
+    row.className='dealer-chat-opts';
+    faq.forEach(item=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.textContent=item.label;
+      b.onclick=async()=>{
+        say(item.label, true);
+        say(await answerQuestion(item.label+' '+item.keys.join(' ')));
+        actions();
+      };
+      row.appendChild(b);
+    });
+    body.appendChild(row);
+    const form=document.createElement('form');
+    form.className='dealer-chat-ask';
+    form.innerHTML='<label>Or type a question<input name="q" placeholder="Pricing, camera, guarantee…"></label><button class="btn sm" type="submit">Ask</button>';
+    form.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const q=String(form.elements.q.value||'').trim();
+      if(!q) return;
+      say(q, true);
+      say(await answerQuestion(q));
+      actions();
+    });
+    body.appendChild(form);
+  }
+  function showAsk(){
+    const form=document.createElement('form');
+    form.className='lead dealer-chat-leave';
+    form.dataset.dealerAsk='1';
+    form.innerHTML='<input type="hidden" name="goal" value="Dealer question"><input type="hidden" name="source" value="Dealer questions"><input type="hidden" name="_subject" value="New Dealer Question"><p hidden><label>Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label></p><label>Your question<textarea name="message" required placeholder="What do you want to know?"></textarea></label><label>Phone or email<input name="email" required placeholder="Phone or email"></label><button class="btn sm" type="submit">Send to Guy</button>';
+    body.appendChild(form);
+    form.addEventListener('submit', e=>{
+      // Reuse the site lead handler by letting the existing listener run.
+    });
+    // Bind the same FormSubmit path used by other lead forms.
+    form.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const contact=String(form.elements.email.value||'').trim();
+      if(contact && contact.indexOf('@')===-1){
+        form.elements.email.removeAttribute('type');
+        let phone=form.querySelector('[name="phone"]');
+        if(!phone){ phone=document.createElement('input'); phone.type='hidden'; phone.name='phone'; form.appendChild(phone); }
+        phone.value=contact;
+      }
+      const btnSend=form.querySelector('button');
+      const liveHost=/(^|\.)getflowoutreach\.com$/.test(location.hostname);
+      if(!liveHost){
+        say('Thanks. Guy will get this question.');
+        form.hidden=true;
+        return;
+      }
+      btnSend.disabled=true;
+      const fd=new FormData(form);
+      fd.set('_subject','New Dealer Question');
+      try{
+        const res=await fetch('https://formsubmit.co/ajax/guy@tryflowoutreach.com',{method:'POST',body:fd,headers:{Accept:'application/json'}});
+        const data=await res.json().catch(()=>({}));
+        if(res.ok && String(data.success)==='true'){ say('Sent. Guy will follow up.'); form.hidden=true; }
+        else { btnSend.disabled=false; say('That did not send. Call or text Guy at 919-932-0644.'); }
+      }catch(err){ btnSend.disabled=false; say('That did not send. Call or text Guy at 919-932-0644.'); }
+    });
+  }
+  function open(on){
+    panel.hidden=!on;
+    btn.setAttribute('aria-expanded', on?'true':'false');
+    if(on && !body.children.length) showStart();
+  }
+  btn.onclick=()=>open(panel.hidden);
+  root.querySelector('.dealer-x').onclick=()=>open(false);
 })();
