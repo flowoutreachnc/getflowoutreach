@@ -749,9 +749,16 @@ a.browser{display:block;color:inherit;text-decoration:none}
 /* Short dealer page */
 .dealer-short main .wrap{max-width:980px}
 .dealer-short .dealer-banner .wrap,.dealer-short .topbar .wrap,.dealer-short .drawer .wrap,.dealer-short footer .wrap,.dealer-short .dealer-sticky .wrap{max-width:1280px}
-.dealer-hero-short{padding:88px 0 48px;text-align:center}
-.dealer-hero-short h1{font-stretch:118%;font-weight:800;font-size:clamp(36px,6.2vw,72px);line-height:1.02;letter-spacing:-.03em;margin:16px auto 18px;max-width:16ch;text-wrap:balance}
-.dealer-one{margin:0 auto 28px;max-width:38ch;color:var(--soft);font-size:clamp(18px,2vw,22px);line-height:1.4}
+.dealer-hero-short{padding:56px 0 20px;text-align:center}
+.dealer-hero-short h1{font-stretch:118%;font-weight:800;font-size:clamp(32px,5.4vw,64px);line-height:1.02;letter-spacing:-.03em;margin:12px auto 14px;max-width:18ch;text-wrap:balance}
+.dealer-one{margin:0 auto;max-width:42ch;color:var(--soft);font-size:clamp(17px,2vw,21px);line-height:1.4}
+.dealer-demo-top{padding-top:8px;padding-bottom:28px}
+.dealer-points{list-style:none;margin:0 auto;padding:0;max-width:560px;display:grid;gap:10px}
+.dealer-points li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;color:var(--paper)}
+.dealer-skip{margin:14px 0 0;text-align:center;color:var(--mute)}
+.dealer-next{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.dealer-next .btn{padding:12px 18px;font-size:15px}
+.dealer-faq{max-width:720px;margin:0 auto}
 .dealer-hero-short .ctas{justify-content:center}
 .dealer-block{padding:28px 0 72px}
 .dealer-block h2{font-stretch:118%;font-weight:800;font-size:clamp(32px,4vw,52px);letter-spacing:-.02em;margin:0 0 28px;text-align:center}
@@ -776,8 +783,9 @@ a.browser{display:block;color:inherit;text-decoration:none}
 .demo-thumb{transition:transform .25s ease}
 .demo-thumb:hover{transform:scale(1.01)}
 @media (max-width:760px){
-  .dealer-hero-short{padding:48px 0 28px}
-  .dealer-close .ctas .btn{flex:1 1 160px}
+  .dealer-hero-short{padding:28px 0 12px}
+  .dealer-hero-short h1{max-width:16ch}
+  .dealer-close .ctas .btn,.dealer-next .btn{flex:1 1 160px}
 }
 @media (prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;transition:none}
@@ -829,3 +837,22 @@ body.modal-open{overflow:hidden}
  .dealer-preview-play svg{width:24px;height:24px}
 }
 @media(prefers-reduced-motion:reduce){.dealer-preview-play,.dealer-preview-pause{transition:none}}
+.dealer-sticky .wrap{justify-content:center}
+#dealer-chat{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+body.dealer-page.sticky-on #dealer-chat{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.dealer-chat-btn{border:0;border-radius:999px;background:var(--blue);color:#fff;font:inherit;font-weight:700;font-size:15px;padding:12px 16px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.dealer-chat-panel{width:min(340px,calc(100vw - 32px));max-height:min(480px,70vh);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.dealer-chat-panel[hidden]{display:none}
+.dealer-chat-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.dealer-chat-body{padding:12px;overflow:auto;display:grid;gap:10px}
+.dealer-chat-body p{margin:0;font-size:14px;line-height:1.4;padding:10px 12px;border-radius:14px;max-width:92%}
+.dealer-chat-bot{background:var(--ink-2)}
+.dealer-chat-me{background:var(--blue);color:#fff;justify-self:end}
+.dealer-chat-opts{display:flex;flex-wrap:wrap;gap:8px}
+.dealer-chat-opts a,.dealer-chat-opts button,.dealer-chat-ask button{font:inherit;font-size:13px;font-weight:600;padding:8px 10px;border-radius:999px;border:1px solid var(--blue);background:transparent;color:var(--paper);text-decoration:none;cursor:pointer}
+.dealer-chat-ask,.dealer-chat-leave{display:grid;gap:8px}
+.dealer-chat-ask input,.dealer-chat-leave input,.dealer-chat-leave textarea{width:100%;font:inherit;color:var(--paper);background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+.dealer-chat-leave textarea{min-height:72px;resize:vertical}
+.menu-open #dealer-chat,body.modal-open #dealer-chat{display:none}
+#dealer-lock-confirm{display:grid;gap:12px}
+#dealer-lock-confirm[hidden],#dealer-lock-form-step[hidden]{display:none}
