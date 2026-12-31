@@ -581,9 +581,9 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
     {id:'what', label:'What is it?', keys:['what is','what do i get','system','offer'], answer:'Flow Outreach films the cars already on your lot, posts them to Instagram and TikTok, sends buyer leads to you, and handles follow-up.'},
     {id:'leads', label:'How do leads come in?', keys:['lead','instagram','tiktok','buyer','come in'], answer:'We post the cars on your lot to Instagram and TikTok. Buyers who ask about a car come to you as leads, and we follow up.'},
     {id:'camera', label:'Do I need to be on camera?', keys:['camera','film','face','on camera'], answer:'No. We film the cars on your lot. You do not have to post or run the accounts.'},
-    {id:'speed', label:'How fast do I see results?', keys:['fast','result','soon','60','when'], answer:'The founding guarantee is 10 real buyer leads in your first 60 days, or Flow Outreach keeps working free until you get them.'},
+    {id:'speed', label:'How fast do I see results?', keys:['fast','result','soon','60','when'], answer:'The founding guarantee is 10 real buyer leads in 60 days, or we work free.'},
     {id:'price', label:'Pricing', keys:['price','cost','month','5000','5,000','deposit'], answer:'Founding price is $5,000 upfront + $1,500/mo, locked for life. Standard is $5–6k + $2,000/mo. Deposit is $2,500, or as low as $1,000. The rest is due at kickoff. Founding pricing ends January 31, 2027.'},
-    {id:'guarantee', label:'Guarantee', keys:['guarantee','free','60 days'], answer:'10 real buyer leads in your first 60 days, or we keep working for free until you get them.'},
+    {id:'guarantee', label:'Guarantee', keys:['guarantee','free','60 days'], answer:'10 real buyer leads in 60 days, or we work free.'},
     {id:'contract', label:'Contract length', keys:['contract','commit','month to month','length'], answer:'3-month commitment. The founding monthly price stays locked for life.'},
     {id:'area', label:'Which areas?', keys:['area','where','nc','carolina','raleigh','serve'], answer:'Founding spots are for independent dealers in North Carolina. Live demos are by phone, or in person in the Raleigh, Wake Forest, and Cary area.'}
   ];
