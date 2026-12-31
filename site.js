@@ -578,9 +578,9 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
 (function(){
   if(!document.body.classList.contains('dealer-short')) return;
   const faq=[
-    {id:'what', label:'What is it?', keys:['what is','what do i get','system','offer'], answer:'Flow Outreach films the cars already on your lot, posts them to Instagram and TikTok, sends buyer leads to you, and handles follow-up.'},
-    {id:'leads', label:'How do leads come in?', keys:['lead','instagram','tiktok','buyer','come in'], answer:'We post the cars on your lot to Instagram and TikTok. Buyers who ask about a car come to you as leads, and we follow up.'},
-    {id:'camera', label:'Do I need to be on camera?', keys:['camera','film','face','on camera'], answer:'No. We film the cars on your lot. You do not have to post or run the accounts.'},
+    {id:'what', label:'What is it?', keys:['what is','what do i get','system','offer','lot-to-lead'], answer:'The Flow Outreach Lot-to-Lead System puts every unit on your lot in front of local buyers on Instagram and TikTok, and sends ready-to-buy customers straight to your desk.'},
+    {id:'leads', label:'How do leads come in?', keys:['lead','instagram','tiktok','buyer','come in','dm','comment'], answer:'We shoot walkaround videos of your front-line units and post them daily to buyers within about 30 miles. Every DM and comment is answered fast and booked as an appointment.'},
+    {id:'camera', label:'Do I need to be on camera?', keys:['camera','film','face','on camera','social'], answer:'No. You never get on camera or learn social media. We shoot the units on your lot.'},
     {id:'speed', label:'How fast do I see results?', keys:['fast','result','soon','60','when'], answer:'The founding guarantee is 10 real buyer leads in 60 days, or we work free.'},
     {id:'price', label:'Pricing', keys:['price','cost','month','5000','5,000','deposit'], answer:'Founding price is $5,000 upfront + $1,500/mo, locked for life. Standard is $5–6k + $2,000/mo. Deposit is $2,500, or as low as $1,000. The rest is due at kickoff. Founding pricing ends January 31, 2027.'},
     {id:'guarantee', label:'Guarantee', keys:['guarantee','free','60 days'], answer:'10 real buyer leads in 60 days, or we work free.'},
@@ -643,7 +643,7 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
   }
   function showStart(){
     body.innerHTML='';
-    say('Ask about the founding dealer offer, or pick a question.');
+    say('Ask about the Lot-to-Lead System, or pick a question.');
     const row=document.createElement('div');
     row.className='dealer-chat-opts';
     faq.forEach(item=>{
