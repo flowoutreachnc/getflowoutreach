@@ -1,3 +1,26 @@
+// FOUNDING DEALER SPOTS OPEN. Change this number when a founding spot is taken.
+// 5 shows "5 of 5 founding spots open". 4 shows "4 of 5 founding spots open".
+// Keep it between 0 and 5. Banner, pop-up, homepage, and the offer page all read this.
+const FLOW_DEALER_SPOTS_OPEN = 5;
+const FLOW_DEALER_SPOTS_TOTAL = 5;
+
+// DEALER PAYMENT LINK. Leave empty until the Stripe link exists.
+// Empty: Reserve your spot opens the waitlist form.
+// Later: paste the Stripe link here, for example https://buy.stripe.com/...
+const FLOW_DEALER_PAYMENT_LINK = '';
+const FLOW_DEALER_DEADLINE = '5 independent dealerships in North Carolina. Founding pricing ends January 31, 2027, or when all 5 spots fill.';
+
+// DEALER DEMO WALKTHROUGH VIDEO. Paste one link, then save.
+// YouTube: https://www.youtube.com/watch?v=VIDEO_ID
+// Vimeo: https://vimeo.com/VIDEO_ID
+// MP4: https://getflowoutreach.com/assets/lotline-walkthrough.mp4
+// Leave empty to hide the video slot on the Demo section.
+const FLOW_DEALER_DEMO_VIDEO = '';
+
+// DEALER FOUNDERS VIDEO. Paste one link, then save. Same formats as above.
+// Leave empty to hide the second video slot.
+const FLOW_DEALER_FOUNDERS_VIDEO = '';
+
 // Flow ring logo (same as Instagram and TikTok): white rays in a ring on a black circle
 document.querySelectorAll('svg.sun').forEach((svg,k)=>{
   const n=35, c=100, R=99, ns='http://www.w3.org/2000/svg', id='fr'+k;
@@ -59,22 +82,38 @@ document.querySelectorAll('form.lead').forEach(f=>{
   const btn=f.querySelector('button[type="submit"]');
   f.addEventListener('submit',e=>{
     e.preventDefault();
-    if(!live || f.hasAttribute('data-preview')){const ok=f.querySelector('.form-ok'); if(ok) ok.hidden=false; return;}
+    const showConfirm=()=>{
+      const fields=f.querySelector('.waitlist-fields');
+      if(fields) fields.hidden=true;
+      const ok=f.querySelector('.form-ok');
+      if(ok){ok.hidden=false; ok.scrollIntoView({behavior:'smooth',block:'center'});}
+      if(btn){btn.disabled=false;btn.textContent=btn.dataset.label||btn.textContent;}
+    };
+    if(!live || f.hasAttribute('data-preview')){
+      if(f.dataset.waitlist==='1'){location.href=(f.elements['_next']&&f.elements['_next'].value)||'thanks/';return;}
+      if(f.hasAttribute('data-confirm')){showConfirm();return;}
+      const ok=f.querySelector('.form-ok'); if(ok) ok.hidden=false; return;
+    }
     const v=n=>{const x=f.elements[n];return x?String(x.value||'').trim():'';};
     if(v('_honey')) return;
-    const d={name:v('name'),email:v('email'),business:v('business'),phone:v('phone'),goal:v('goal'),best_time:v('best_time'),location:v('location'),message:v('message'),page:location.pathname};
+    const d={name:v('name'),email:v('email'),business:v('business'),phone:v('phone'),goal:v('goal'),best_time:v('best_time'),location:v('location'),message:v('message'),interest:v('interest'),source:v('source'),lot_size:v('lot_size'),heard:v('heard'),page_url:v('page_url')||location.href,utm_source:v('utm_source'),utm_medium:v('utm_medium'),utm_campaign:v('utm_campaign'),page:location.pathname};
     let marker='';
     try{
       const b=new TextEncoder().encode(JSON.stringify(d));let bin='';b.forEach(c=>bin+=String.fromCharCode(c));
       marker='FLOWLEAD:'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+':END';
     }catch(err){}
-    const base=(/call/i.test(d.goal)?'New Book a call request':(f.dataset.subject||'New request'));
-    const subject=base+': '+(d.business?d.name+' ('+d.business+')':(d.name||'website'));
+    const waitlist=f.dataset.waitlist==='1';
+    const base=waitlist?'New Founding Dealer Waitlist':(/call/i.test(d.goal)?'New Book a call request':(f.dataset.subject||'New request'));
+    const subject=waitlist?('New Founding Dealer Waitlist: '+(d.business||d.name||'dealership')):(base+': '+(d.business?d.name+' ('+d.business+')':(d.name||'website')));
     const fd=new FormData(f);
     fd.set('_subject',subject); fd.set('flow_lead',marker); fd.delete('_next');
+    fd.delete('_autoresponse'); fd.delete('_cc');
     const next=(f.elements['_next']&&f.elements['_next'].value)||'thanks.html';
     const mailBody=['Name: '+d.name,'Email: '+d.email,'Business: '+d.business,'Phone: '+d.phone,'Interested in: '+d.goal,
-      d.best_time?'Best time: '+d.best_time:'',d.location?'Location: '+d.location:'','','Message:',d.message,'','(sent from '+location.hostname+d.page+')',marker].filter((x,i)=>x!==''||i>6).join('\n');
+      d.interest?'Interest: '+d.interest:'',d.source?'Source: '+d.source:'',
+      d.lot_size?'Lot size: '+d.lot_size:'',d.heard?'Heard about us: '+d.heard:'',
+      d.utm_source?'utm_source: '+d.utm_source:'',d.utm_medium?'utm_medium: '+d.utm_medium:'',d.utm_campaign?'utm_campaign: '+d.utm_campaign:'',
+      d.best_time?'Best time: '+d.best_time:'',d.location?'Location: '+d.location:'','','Message:',d.message,'','(sent from '+(d.page_url||location.href)+')',marker].filter((x,i)=>x!==''||i>12).join('\n');
     const mailto='mailto:'+FLOW_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(mailBody);
     const fallback=()=>{
       if(btn){btn.disabled=false;btn.textContent=btn.dataset.label||btn.textContent;}
@@ -96,7 +135,7 @@ document.querySelectorAll('form.lead').forEach(f=>{
     const ctl=('AbortController' in window)?new AbortController():null;
     const timer=setTimeout(()=>{if(ctl) ctl.abort();},12000);
     fetch('https://formsubmit.co/ajax/'+FLOW_EMAIL,{method:'POST',body:fd,headers:{'Accept':'application/json'},signal:ctl?ctl.signal:undefined})
-      .then(r=>r.json().catch(()=>({})).then(j=>{clearTimeout(timer); if(r.ok && String(j.success)==='true'){location.href=next;} else fallback();}))
+      .then(r=>r.json().catch(()=>({})).then(j=>{clearTimeout(timer); if(r.ok && String(j.success)==='true'){ if(f.hasAttribute('data-confirm') && !waitlist) showConfirm(); else location.href=next; } else fallback();}))
       .catch(()=>{clearTimeout(timer);fallback();});
   });
 });
@@ -137,6 +176,53 @@ document.querySelectorAll('[data-book]').forEach(a=>{
     a.hidden=false;
     a.setAttribute('aria-label','Call '+raw);
   });
+})();
+
+// Fill waitlist tracking fields from the current URL. Empty UTMs stay blank.
+(function(){
+  const forms=document.querySelectorAll('form[data-waitlist="1"]');
+  if(!forms.length) return;
+  const q=new URLSearchParams(location.search);
+  forms.forEach(form=>{
+    const set=(name,val)=>{ if(form.elements[name]) form.elements[name].value=val||''; };
+    set('page_url', location.href);
+    set('utm_source', q.get('utm_source'));
+    set('utm_medium', q.get('utm_medium'));
+    set('utm_campaign', q.get('utm_campaign'));
+  });
+})();
+
+// Dealer videos stay hidden until FLOW_DEALER_DEMO_VIDEO or FLOW_DEALER_FOUNDERS_VIDEO is set.
+(function(){
+  function embed(raw){
+    const url=String(raw||'').trim();
+    if(!url) return null;
+    let m=url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    if(m) return {type:'iframe', src:'https://www.youtube.com/embed/'+m[1]};
+    m=url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if(m) return {type:'iframe', src:'https://player.vimeo.com/video/'+m[1]};
+    if(/^https:\/\/\S+\.mp4(?:\?\S*)?$/.test(url) || /^\/\S+\.mp4(?:\?\S*)?$/.test(url) || /^\.\.\/\S+\.mp4(?:\?\S*)?$/.test(url)) return {type:'video', src:url};
+    return null;
+  }
+  function mount(slot, raw, title){
+    const item=embed(raw);
+    if(!slot || !item) return;
+    slot.hidden=false;
+    if(item.type==='video'){
+      const v=document.createElement('video');
+      v.src=item.src; v.controls=true; v.playsInline=true; v.preload='metadata';
+      slot.appendChild(v);
+    }else{
+      const frame=document.createElement('iframe');
+      frame.src=item.src; frame.title=title;
+      frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.allowFullscreen=true; frame.loading='lazy';
+      frame.referrerPolicy='strict-origin-when-cross-origin';
+      slot.appendChild(frame);
+    }
+  }
+  mount(document.querySelector('[data-dealer-video="demo"]'), FLOW_DEALER_DEMO_VIDEO, 'Lotline demo walkthrough');
+  mount(document.querySelector('[data-dealer-video="founders"]'), FLOW_DEALER_FOUNDERS_VIDEO, 'Flow Outreach founders');
 })();
 
 // Viral Kit video: empty FLOW_KIT_VIDEO keeps the coming-soon placeholder.
@@ -230,4 +316,246 @@ document.querySelectorAll('a[data-reel="add-link"]').forEach(a=>a.addEventListen
   w.querySelector('.fh-x').onclick=()=>open(false);
   // Say hi once per visit after a little while
   try{ if(!sessionStorage.getItem('fhSeen')){ setTimeout(()=>{ if(panel.hidden && !document.body.classList.contains('menu-open')){ btn.classList.add('fh-wave'); } sessionStorage.setItem('fhSeen','1'); },8000);} }catch(e){}
+})();
+
+// Founding Dealer Launch: spots text, slim banner, and a one-time pop-up.
+(function(){
+  const open=Math.max(0,Math.min(FLOW_DEALER_SPOTS_TOTAL, Number(FLOW_DEALER_SPOTS_OPEN)||0));
+  const spotsText=open+' of '+FLOW_DEALER_SPOTS_TOTAL+' left';
+  const path=location.pathname.replace(/\/+$/,'') || '/';
+  const onOffer=/(?:^|\/)dealers(?:\/thanks)?(?:\.html|\/index\.html)?$/.test(path);
+  const nested=/\/(?:dealers|call)(?:\/|$)/.test(location.pathname);
+  const offerHref=nested?'../dealers/':'dealers/';
+  if(onOffer){
+    const sticky=document.createElement('div');
+    sticky.className='dealer-sticky';
+    sticky.setAttribute('role','region');
+    sticky.setAttribute('aria-label','Reserve your spot');
+    sticky.innerHTML='<div class="wrap"><p class="dealer-sticky-spots"><span data-dealer-spots-short></span> left</p><div class="dealer-sticky-actions"><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a><a class="btn sm" data-reserve href="#waitlist">Reserve your spot</a></div></div>';
+    sticky.querySelectorAll('[data-book]').forEach(a=>{
+      if(FLOW_CALENDAR){a.href=FLOW_CALENDAR;a.target='_blank';a.rel='noopener';}
+    });
+    document.body.appendChild(sticky);
+    const hero=document.querySelector('.dealer-hero-short, .dealer-hero');
+    const syncSticky=()=>{
+      const past=hero?hero.getBoundingClientRect().bottom<72:window.scrollY>420;
+      sticky.classList.toggle('is-on', past);
+      document.body.classList.toggle('sticky-on', past);
+    };
+    syncSticky();
+    window.addEventListener('scroll', syncSticky, {passive:true});
+    window.addEventListener('resize', syncSticky);
+  }
+  document.querySelectorAll('[data-dealer-spots]').forEach(el=>{ el.textContent=spotsText; });
+  document.querySelectorAll('[data-dealer-spots-short]').forEach(el=>{ el.textContent=open+' of '+FLOW_DEALER_SPOTS_TOTAL; });
+  const pay=String(FLOW_DEALER_PAYMENT_LINK||'').trim();
+  const stripe=/^https:\/\/buy\.stripe\.com\//.test(pay);
+  document.querySelectorAll('[data-reserve]').forEach(a=>{
+    if(stripe){ a.href=pay; a.target='_blank'; a.rel='noopener'; }
+    else { a.href='#waitlist'; a.removeAttribute('target'); }
+  });
+  const spotEl=document.querySelector('[data-spots-animate]');
+  if(spotEl && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    let n=0;
+    const tick=()=>{ n+=1; spotEl.textContent=Math.min(n, open)+' of '+FLOW_DEALER_SPOTS_TOTAL+' left'; if(n<open) requestAnimationFrame(tick); };
+    spotEl.textContent='0 of '+FLOW_DEALER_SPOTS_TOTAL+' left';
+    requestAnimationFrame(tick);
+  }
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(entries=>{
+      entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('is-in'); io.unobserve(en.target); } });
+    },{threshold:0.16});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el=>el.classList.add('is-in'));
+  }
+  document.querySelectorAll('[data-dealer-deadline]').forEach(el=>{ el.textContent=FLOW_DEALER_DEADLINE; });
+  const store={
+    get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+    set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  };
+
+  if(store.get('flowDealerBanner')!=='1'){
+    const bar=document.createElement('div');
+    bar.className='dealer-banner';
+    bar.setAttribute('role','region');
+    bar.setAttribute('aria-label','Founding Dealer Launch');
+    const bannerHref=/\/dealers\/thanks/.test(location.pathname)?'../#waitlist':(onOffer?'#waitlist':offerHref);
+    const bannerCta=onOffer?'Reserve your spot':'See the offer →';
+    bar.innerHTML='<div class="wrap dealer-banner-inner"><p><span class="dealer-badge">Founding Dealer Launch</span> <span class="deadline"></span></p><div class="dealer-banner-actions"><a class="btn sm"'+(onOffer?' data-reserve':'')+' href="'+bannerHref+'">'+bannerCta+'</a><button type="button" class="dealer-x" aria-label="Dismiss announcement">×</button></div></div>';
+    bar.querySelector('.deadline').textContent=FLOW_DEALER_DEADLINE;
+    const skip=document.querySelector('.skip');
+    if(skip) skip.after(bar); else document.body.insertBefore(bar, document.body.firstChild);
+    const syncBanner=()=>{
+      const h=bar.isConnected?bar.offsetHeight:0;
+      document.documentElement.style.setProperty('--banner-h', h+'px');
+    };
+    syncBanner();
+    window.addEventListener('resize', syncBanner);
+    bar.querySelector('.dealer-x').onclick=()=>{ bar.remove(); store.set('flowDealerBanner','1'); syncBanner(); };
+    if(onOffer && !stripe && document.getElementById('dealer-waitlist')){
+      bar.querySelector('[data-reserve]').addEventListener('click', e=>{
+        e.preventDefault();
+        document.dispatchEvent(new CustomEvent('flow-open-waitlist'));
+      });
+    } else if(onOffer && stripe){
+      const a=bar.querySelector('[data-reserve]');
+      a.href=pay; a.target='_blank'; a.rel='noopener';
+    }
+  } else {
+    document.documentElement.style.setProperty('--banner-h', '0px');
+  }
+
+  const dealerPage=document.body.classList.contains('dealer-page');
+  const lockScroll=on=>{
+    document.body.classList.toggle('modal-open', on);
+  };
+  const closeModals=()=>{
+    document.querySelectorAll('.dealer-modal').forEach(m=>{ m.hidden=true; });
+    lockScroll(false);
+  };
+  const openModal=modal=>{
+    if(!modal) return;
+    closeModals();
+    modal.hidden=false;
+    lockScroll(true);
+    const focusable=modal.querySelector('button, a, input');
+    if(focusable) focusable.focus();
+  };
+  if(dealerPage){
+    let demo=document.getElementById('dealer-demo-modal');
+    if(!demo){
+      demo=document.createElement('div');
+      demo.className='dealer-modal';
+      demo.id='dealer-demo-modal';
+      demo.hidden=true;
+      demo.innerHTML='<div class="dealer-modal-card" role="dialog" aria-modal="true" aria-labelledby="dealer-demo-title"><button type="button" class="dealer-x" data-close-modal aria-label="Close">×</button><p class="eyebrow">Live demo</p><h2 id="dealer-demo-title">See it by phone or in person.</h2><p>We walk you through the live demo by phone, or in person at your lot in the Raleigh, Wake Forest, or Cary area. Weekday mornings, around 11 AM ET.</p><a class="btn" data-demo-go href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Pick a time</a></div>';
+      document.body.appendChild(demo);
+    }
+    const go=demo.querySelector('[data-demo-go]');
+    if(go && FLOW_CALENDAR){ go.href=FLOW_CALENDAR; go.target='_blank'; go.rel='noopener'; }
+    document.addEventListener('click', e=>{
+      const book=e.target.closest('[data-book]');
+      if(!book || book.hasAttribute('data-demo-go')) return;
+      e.preventDefault();
+      if(document.body.classList.contains('menu-open')){
+        document.body.classList.remove('menu-open');
+        const burger=document.getElementById('burger');
+        if(burger){ burger.setAttribute('aria-expanded','false'); burger.setAttribute('aria-label','Open menu'); }
+      }
+      openModal(demo);
+    });
+  }
+  const waitModal=document.getElementById('dealer-waitlist-modal');
+  const openWaitlist=()=>{
+    if(stripe){ window.open(pay,'_blank','noopener'); return; }
+    const form=document.getElementById('dealer-waitlist');
+    if(!waitModal || !form){
+      const target=document.getElementById('waitlist')||document.getElementById('dealer-waitlist');
+      if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+      return;
+    }
+    openModal(waitModal);
+    const first=form.querySelector('input[name="name"]');
+    if(first) first.focus();
+  };
+  document.addEventListener('flow-open-waitlist', openWaitlist);
+  document.querySelectorAll('[data-reserve]').forEach(a=>{
+    a.addEventListener('click', e=>{
+      if(stripe || !document.getElementById('dealer-waitlist')) return;
+      e.preventDefault();
+      openWaitlist();
+    });
+  });
+  if(location.hash==='#waitlist' && !stripe && document.getElementById('dealer-waitlist')) openWaitlist();
+  document.querySelectorAll('.dealer-modal').forEach(modal=>{
+    modal.addEventListener('click', e=>{
+      if(e.target===modal || e.target.closest('[data-close-modal]')) closeModals();
+    });
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape') closeModals();
+    if(e.key!=='Tab') return;
+    const open=[...document.querySelectorAll('.dealer-modal')].find(m=>!m.hidden);
+    if(!open) return;
+    const nodes=[...open.querySelectorAll('a,button,input,select,textarea')].filter(el=>!el.hidden && el.offsetParent!==null);
+    if(!nodes.length) return;
+    const first=nodes[0], last=nodes[nodes.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  });
+
+  if(onOffer || store.get('flowDealerPopup')==='1') return;
+  const pop=document.createElement('div');
+  pop.className='dealer-pop';
+  pop.hidden=true;
+  pop.setAttribute('role','dialog');
+  pop.setAttribute('aria-labelledby','dealer-pop-title');
+  pop.innerHTML='<button type="button" class="dealer-x" aria-label="Close">×</button><span class="dealer-badge">Founding Dealer Launch</span><b id="dealer-pop-title"></b><p></p><div class="dealer-pop-actions"><a class="btn sm ghost" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0SdS5aKVClF0OBC7s775I8-Em9Qa6GlyNiSV28X-Ryr2a4uDoPQ56X6yP_rklwErSQlld8_T1F" target="_blank" rel="noopener">Book a live demo</a><a class="btn sm" href="'+offerHref+'#waitlist">Reserve your spot</a></div>';
+  pop.querySelector('b').textContent=spotsText;
+  pop.querySelector('p').textContent=FLOW_DEALER_DEADLINE;
+  pop.querySelectorAll('[data-book]').forEach(a=>{
+    if(FLOW_CALENDAR){a.href=FLOW_CALENDAR;a.target='_blank';a.rel='noopener';}
+  });
+  document.body.appendChild(pop);
+  let shown=false;
+  const show=()=>{
+    if(shown || document.body.classList.contains('menu-open')) return;
+    shown=true;
+    pop.hidden=false;
+    store.set('flowDealerPopup','1');
+  };
+  const timer=setTimeout(show, 5000);
+  const onScroll=()=>{ if(window.scrollY>220){ show(); window.removeEventListener('scroll', onScroll); } };
+  window.addEventListener('scroll', onScroll, {passive:true});
+  pop.querySelector('.dealer-x').onclick=()=>{ pop.hidden=true; shown=true; store.set('flowDealerPopup','1'); clearTimeout(timer); };
+})();
+
+// Dealer preview: muted inline playback while visible.
+(function(){
+  const wrap=document.getElementById('dealer-preview');
+  if(!wrap) return;
+  const video=document.getElementById('dealer-preview-video');
+  const toggle=wrap.querySelector('.dealer-preview-toggle');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let userPaused=reduced.matches;
+  let visible=false;
+  video.removeAttribute('controls');
+  video.muted=true;
+  video.defaultMuted=true;
+  video.playsInline=true;
+
+  function sync(){
+    const playing=!video.paused;
+    wrap.classList.toggle('is-playing',playing);
+    toggle.setAttribute('aria-label',playing?'Pause preview video':'Play preview video');
+  }
+  function play(){
+    video.muted=true;
+    const promise=video.play();
+    if(promise && promise.catch) promise.catch(sync);
+  }
+  video.addEventListener('play',sync);
+  video.addEventListener('pause',sync);
+  video.addEventListener('ended',sync);
+  toggle.addEventListener('click',()=>{
+    if(video.paused){userPaused=false;play();}
+    else{userPaused=true;video.pause();}
+  });
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(entries=>{
+      visible=entries[0].isIntersecting;
+      if(visible && !userPaused && !document.hidden) play();
+      else if(!visible) video.pause();
+    },{threshold:.25});
+    io.observe(wrap);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden) video.pause();
+    else if(visible && !userPaused) play();
+  });
+  reduced.addEventListener('change',e=>{
+    if(e.matches){userPaused=true;video.pause();}
+  });
+  sync();
 })();
