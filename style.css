@@ -764,6 +764,21 @@ a.browser{display:block;color:inherit;text-decoration:none}
 #next.dealer-block{padding-top:8px;padding-bottom:48px}
 .dealer-faq{max-width:720px;margin:0 auto}
 .dealer-hero-short .ctas{justify-content:center}
+.dealer-hero-ctas{margin-top:22px}
+.dealer-benefits{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:720px;margin:0 auto}
+.dealer-benefits article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;text-align:left}
+.dealer-benefits h3{font-stretch:112%;font-weight:700;font-size:18px;margin:0 0 8px}
+.dealer-benefits p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}
+.dealer-scarcity{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 28px;display:grid;gap:12px;justify-items:center;text-align:center}
+.dealer-block .dealer-scarcity h2{font-stretch:118%;font-weight:800;font-size:clamp(26px,3.4vw,40px);line-height:1.08;max-width:18ch;margin:0}
+.dealer-block .dealer-qualify-card h2{font-stretch:115%;font-weight:700;font-size:28px;letter-spacing:0;margin:0;text-align:center}
+.dealer-scarcity p{margin:0;color:var(--soft);max-width:42ch}
+.dealer-qualify-card{justify-items:stretch;text-align:left}
+.dealer-qualify-card .eyebrow,.dealer-qualify-card h2,.dealer-qualify-card > div > p{text-align:center}
+.dealer-qualify-card #dealer-lock-form-step,.dealer-qualify-card #dealer-lock-confirm{width:100%;display:grid;gap:12px}
+.dealer-qualify-card form.lead{width:100%}
+.dealer-founding .dealer-hero-short .dealer-one{margin-top:16px}
+.dealer-price-card .dealer-next{margin-top:4px}
 .dealer-block{padding:28px 0 72px}
 .dealer-block h2{font-stretch:118%;font-weight:800;font-size:clamp(32px,4vw,52px);letter-spacing:-.02em;margin:0 0 28px;text-align:center}
 .dealer-caption{margin:14px 0 0;text-align:center;color:var(--soft);font-size:15px}
@@ -790,8 +805,10 @@ a.browser{display:block;color:inherit;text-decoration:none}
   .dealer-hero-short{padding:20px 0 4px}
   .dealer-hero-short h1{max-width:16ch}
   .dealer-one{max-width:36ch}
-  .dealer-next{flex-direction:column;align-items:stretch;max-width:360px;margin:0 auto}
-  .dealer-close .ctas .btn,.dealer-next .btn{width:100%;flex:none}
+  .dealer-next,.dealer-hero-ctas{flex-direction:column;align-items:stretch;max-width:360px;margin-left:auto;margin-right:auto}
+  .dealer-close .ctas .btn,.dealer-next .btn,.dealer-hero-ctas .btn{width:100%;flex:none;white-space:normal;text-align:center;line-height:1.25}
+  .dealer-benefits{grid-template-columns:1fr}
+  .dealer-scarcity{padding:28px 22px}
 }
 @media (prefers-reduced-motion:reduce){
   .reveal{opacity:1;transform:none;transition:none}
